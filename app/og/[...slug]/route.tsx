@@ -9,8 +9,7 @@ import { getPost, getPosts, getProject, getProjects } from "@/lib/content/loader
  * dependency at build time.
  */
 
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
 
 const PAGE_LABELS: Record<string, string> = {
   home: "Curious student & aspiring software engineer",
@@ -26,14 +25,13 @@ const PAPER = "#F2EFE4";
 const INK = "#17251F";
 const MUTED = "#6B7A71";
 const ACCENT = "#7C2531";
-const ACCENT_2 = "#1D6B5C";
 
-/** The brand seal, inlined so the card renders without a network fetch. */
+/** The brand mark, inlined so the card renders without a network fetch. */
 const MARK_URI = `data:image/svg+xml;base64,${Buffer.from(
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-    `<circle cx="32" cy="32" r="31" fill="${ACCENT}"/>` +
-    `<circle cx="32" cy="32" r="23.5" fill="none" stroke="${ACCENT_2}" stroke-width="3.4"/>` +
-    `<path d="M21 43V21.5l11 10.4 11-10.4V43" fill="none" stroke="${PAPER}" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">` +
+    `<circle cx="32" cy="32" r="29.5" stroke="#bfbaa3" stroke-width="1.75"/>` +
+    `<path d="M19 43.5V22.5L32 35.5L45 22.5V43.5" stroke="${INK}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M32 15.5L34.3 20.2L39 22.5L34.3 24.8L32 29.5L29.7 24.8L25 22.5L29.7 20.2Z" fill="${ACCENT}"/>` +
     `</svg>`,
 ).toString("base64")}`;
 

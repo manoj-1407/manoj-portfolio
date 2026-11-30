@@ -403,17 +403,17 @@ export function Playground() {
             Drop each block on the one below. Miss, and the tower ends.
           </p>
         </div>
-        <div className="flex items-center gap-4">
-          <span className="type-mono text-muted">
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          <span className="type-mono text-xs text-muted sm:text-[0.8125rem]">
             Blocks <span className="text-accent">{score}</span>
           </span>
-          <span className="type-mono hidden text-muted sm:inline">
+          <span className="type-mono text-xs text-muted sm:text-[0.8125rem]">
             Best <span className="text-accent-2">{best}</span>
           </span>
           <button
             type="button"
             onClick={handleAction}
-            className="rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
+            className="min-h-9 rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-bg transition-transform hover:-translate-y-0.5"
           >
             {phase === "idle" ? "Play" : phase === "playing" ? "Drop" : "Play again"}
           </button>

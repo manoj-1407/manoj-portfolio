@@ -1,12 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Manoj">
-  <defs>
-    <linearGradient id="seal" x1="0" y1="0" x2="0.85" y2="1">
-      <stop offset="0" stop-color="#8f2b39"/>
-      <stop offset="1" stop-color="#5e1823"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="15" fill="#f2efe4"/>
-  <circle cx="32" cy="32" r="23" fill="url(#seal)"/>
-  <circle cx="32" cy="32" r="17.5" fill="none" stroke="#1d6b5c" stroke-width="2.6"/>
-  <path d="M22 41V24l10 9.5 10-9.5v17" fill="none" stroke="#f6f3ea" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Manoj">
+  <style>
+    .bg { fill: #f2efe4; }
+    .ring { stroke: #d7d3c1; }
+    .mono { stroke: #17251f; }
+    .spark { fill: #7c2531; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0e1613; }
+      .ring { stroke: #25312b; }
+      .mono { stroke: #ece7d9; }
+      .spark { fill: #e08a94; }
+    }
+  </style>
+  <rect width="64" height="64" rx="16" class="bg"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="12" stroke-width="1.5" class="ring"/>
+  <path d="M18 44V22L32 36L46 22V44" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" class="mono"/>
+  <path d="M32 14L34.5 19L39.5 21.5L34.5 24L32 29L29.5 24L24.5 21.5L29.5 19Z" class="spark"/>
 </svg>

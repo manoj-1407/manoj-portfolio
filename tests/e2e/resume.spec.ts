@@ -9,7 +9,7 @@ test("the résumé renders and offers a downloadable PDF", async ({ page }) => {
   await page.goto("/resume");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("G. Manoj Kumar");
-  await expect(page.getByText("Geethanjali College of Engineering and Technology")).toBeVisible();
+  await expect(page.locator("#main").getByText("Geethanjali College of Engineering and Technology")).toBeVisible();
 
   const download = page.getByRole("link", { name: "Download PDF" });
   await expect(download).toBeVisible();

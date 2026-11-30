@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { MaskReveal, Reveal } from "@/components/ui/Reveal";
@@ -10,18 +12,18 @@ import { site } from "@/content/site";
  */
 export function Hero() {
   return (
-    <section className="relative grid gap-12 pt-[var(--space-5)] pb-[var(--space-7)] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-center md:gap-16 md:pt-[var(--space-7)]">
+    <section className="relative grid gap-10 pt-8 pb-16 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:items-center md:gap-14 md:pt-20 md:pb-24">
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0 opacity-70">
         <HeroArt />
       </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-24 right-0 z-0 h-72 w-72 rounded-full bg-accent/15 blur-[110px] md:h-96 md:w-96"
+        className="pointer-events-none absolute -top-24 right-0 z-0 h-64 w-64 rounded-full bg-accent/15 blur-[100px] md:h-96 md:w-96"
       />
 
-      <div className="relative z-10">
+      <div className="relative z-10 min-w-0">
         {site.availability.available && (
-          <Reveal className="mb-6 inline-block">
+          <Reveal className="mb-5 inline-block md:mb-6">
             <Badge tone="live">{site.availability.label}</Badge>
           </Reveal>
         )}
@@ -35,14 +37,18 @@ export function Hero() {
         </h1>
 
         <Reveal delay={260}>
-          <p className="measure mt-6 text-lg text-muted">{site.positioning}</p>
+          <p className="measure mt-5 text-base leading-relaxed text-muted sm:mt-6 sm:text-lg">
+            {site.positioning}
+          </p>
         </Reveal>
 
         <Reveal delay={340}>
-          <p className="measure mt-4 text-muted">{site.proof}</p>
+          <p className="measure mt-3.5 text-sm leading-relaxed text-muted sm:mt-4 sm:text-base">
+            {site.proof}
+          </p>
         </Reveal>
 
-        <Reveal delay={420} className="mt-9 flex flex-wrap gap-3">
+        <Reveal delay={420} className="mt-7 flex flex-wrap gap-3 sm:mt-9">
           <Button href={site.cta.primary.href} variant="primary">
             {site.cta.primary.label}
           </Button>
@@ -50,12 +56,23 @@ export function Hero() {
         </Reveal>
       </div>
 
-      <Reveal variant="scale" delay={200} className="relative z-10 order-first md:order-last">
-        <div className="glass-card rounded-3xl p-8 md:p-10">
-          <p className="type-label mb-4">Currently</p>
-          <ul className="flex flex-col gap-4">
+      <Reveal variant="scale" delay={200} className="relative z-10 min-w-0 md:order-last">
+        <div className="glass-card rounded-3xl p-6 sm:p-8 md:p-9">
+          <div className="mb-5 flex items-center justify-between gap-3 border-b border-line pb-3.5">
+            <p className="type-label flex items-center gap-2">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent-2" />
+              Currently
+            </p>
+            <Link
+              href="/now"
+              className="type-mono inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-accent"
+            >
+              Now <ArrowUpRight aria-hidden className="size-3.5" strokeWidth={1.5} />
+            </Link>
+          </div>
+          <ul className="flex flex-col gap-4 text-sm sm:text-base">
             <li className="flex items-start gap-3">
-              <span aria-hidden className="mt-1 text-accent">
+              <span aria-hidden className="mt-1 shrink-0 text-accent">
                 ◆
               </span>
               <span className="text-ink">
@@ -64,7 +81,7 @@ export function Hero() {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span aria-hidden className="mt-1 text-accent-2">
+              <span aria-hidden className="mt-1 shrink-0 text-accent-2">
                 ◆
               </span>
               <span className="text-ink">
@@ -72,7 +89,7 @@ export function Hero() {
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span aria-hidden className="mt-1 text-gold">
+              <span aria-hidden className="mt-1 shrink-0 text-gold">
                 ◆
               </span>
               <span className="text-ink">

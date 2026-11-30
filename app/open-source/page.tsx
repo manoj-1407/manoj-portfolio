@@ -34,13 +34,13 @@ export default function OpenSourcePage() {
         intro="Every entry below is a merged change in a repository I do not own. Reading other people's code, reproducing a bug, and landing a small, correct fix is the fastest way I know to learn how real systems are put together."
       />
 
-      <dl className="glass-card grid grid-cols-2 gap-8 rounded-2xl p-8 lg:grid-cols-4">
+      <dl className="glass-card grid grid-cols-2 gap-5 rounded-2xl p-5 sm:gap-8 sm:p-8 lg:grid-cols-4">
         {figures.map((figure) => (
-          <div key={figure.label}>
-            <dd className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-none font-medium text-accent">
+          <div key={figure.label} className="flex min-w-0 flex-col-reverse gap-2.5 sm:gap-3">
+            <dt className="type-label">{figure.label}</dt>
+            <dd className="font-[family-name:var(--font-display)] text-[clamp(2.25rem,1.6rem+3vw,4rem)] leading-none font-medium text-accent">
               {figure.value}
             </dd>
-            <dt className="type-label mt-3">{figure.label}</dt>
           </div>
         ))}
       </dl>

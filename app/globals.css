@@ -1,6 +1,44 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
 
+/* ---------------------------------------------------------------------------
+ * Safari/iOS vendor prefix for backdrop-filter.
+ * Tailwind v4's backdrop-blur utilities emit the unprefixed `backdrop-filter`
+ * only; Safari (especially iOS) still needs `-webkit-backdrop-filter` or the
+ * blur is silently dropped, leaving glass surfaces transparent. We redeclare
+ * the utilities actually used across the site with both forms.
+ * ------------------------------------------------------------------------- */
+@layer utilities {
+  .backdrop-blur-sm {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .backdrop-blur {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .backdrop-blur-md {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+  .backdrop-blur-lg {
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .backdrop-blur-xl {
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  .backdrop-blur-2xl {
+    -webkit-backdrop-filter: blur(40px);
+    backdrop-filter: blur(40px);
+  }
+  .backdrop-blur-\[2px\] {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+}
+
 /* Expose the design tokens to Tailwind so utilities such as `bg-bg`,
  * `text-ink`, `border-line`, `text-accent` and the font families exist. */
 @theme inline {
@@ -35,13 +73,14 @@
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 6rem;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg);
     color: var(--ink);
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    font-size: clamp(1rem, 0.94rem + 0.28vw, 1.15rem);
+    font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
     line-height: 1.65;
     font-feature-settings: "ss01", "cv05";
     text-rendering: optimizeLegibility;
@@ -68,6 +107,7 @@
     line-height: 1.06;
     letter-spacing: -0.015em;
     text-wrap: balance;
+    overflow-wrap: break-word;
   }
 
   p {
@@ -108,8 +148,8 @@
   .type-display {
     font-family: var(--font-display), "Iowan Old Style", Georgia, serif;
     font-weight: 500;
-    font-size: clamp(2.6rem, 1.4rem + 5.4vw, 6rem);
-    line-height: 0.96;
+    font-size: clamp(2.25rem, 1.25rem + 4.8vw, 5.75rem);
+    line-height: 0.98;
     letter-spacing: -0.025em;
   }
 
@@ -466,3 +506,67 @@ body[data-custom-cursor="true"] select {
     display: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * Mobile / touch performance.
+ * `backdrop-filter` is expensive on mobile GPUs — especially when several
+ * glass surfaces stack (header, cards, overlay). On coarse pointers we dial
+ * the blur down and nudge backgrounds more opaque, so the aesthetic survives
+ * without dropping frames or leaving transparent artefacts on iOS.
+ * ------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .glass-card {
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+  }
+
+  .glass-bar {
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+  }
+
+  /* The grain overlay is a full-viewport fixed SVG; avoid heavy blend modes on touch. */
+  .grain::before {
+    mix-blend-mode: normal;
+    opacity: 0.12;
+  }
+
+  .dark .grain::before {
+    mix-blend-mode: normal;
+    opacity: 0.03;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile nav drawer.
+ * Opacity + transform driven so the portal overlay is always in the DOM
+ * (avoids `hidden` vs Tailwind `flex` conflict). `inert` attr handles
+ * accessibility when closed. `data-open` drives the transition.
+ * ------------------------------------------------------------------------- */
+.mobile-nav-drawer {
+  background: color-mix(in oklab, var(--bg) 97%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+
+  /* Closed state */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition:
+    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 280ms;
+}
+
+.mobile-nav-drawer[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition:
+    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0ms linear 0ms;
+}
+

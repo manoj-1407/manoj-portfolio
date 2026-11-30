@@ -46,7 +46,7 @@ export function Reveal({
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      { rootMargin: "0px 0px -2% 0px", threshold: 0.01 },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -92,7 +92,7 @@ export function MaskReveal({
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.2 },
+      { rootMargin: "0px 0px -2% 0px", threshold: 0.01 },
     );
     observer.observe(node);
     return () => observer.disconnect();

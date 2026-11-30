@@ -49,7 +49,11 @@ export function Toc({ items }: { items: TocItem[] }) {
       <ul className="flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.id} className={item.depth === 3 ? "pl-4" : ""}>
-            <a href={`#${item.id}`} className="text-muted transition-colors hover:text-accent">
+            <a
+              href={`#${item.id}`}
+              className="inline-block py-1 text-muted transition-colors hover:text-accent"
+              style={{ minHeight: "26px", lineHeight: "26px" }}
+            >
               {item.text}
             </a>
           </li>

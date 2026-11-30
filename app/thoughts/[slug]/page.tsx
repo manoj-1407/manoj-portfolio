@@ -68,7 +68,7 @@ export default async function PostPage({ params }: Props) {
         )}
 
         <div className="grid gap-12 border-t border-line py-[var(--space-6)] lg:grid-cols-[minmax(0,1fr)_16rem]">
-          <div className="prose-editorial">
+          <div className="prose-editorial min-w-0">
             <Mdx source={body} />
           </div>
           {toc.length > 2 && (

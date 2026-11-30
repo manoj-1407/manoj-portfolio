@@ -33,15 +33,25 @@ test("the mobile drawer opens, navigates and closes itself", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
 
-  const drawer = page.getByRole("navigation", { name: "Primary" });
-  await expect(drawer).toBeHidden();
+  // The drawer is closed by default (aria-hidden="true", CSS visibility:hidden)
+  const drawer = page.locator("#mobile-nav");
+  await expect(drawer).toHaveAttribute("aria-hidden", "true");
+  await expect(drawer).not.toHaveAttribute("data-open", "true");
 
   await page.getByRole("button", { name: "Open menu" }).click();
-  await expect(drawer).toBeVisible();
 
-  await drawer.getByRole("link", { name: "Thoughts", exact: true }).click();
+  // After open: aria-hidden removed, data-open="true"
+  await expect(drawer).toHaveAttribute("data-open", "true");
+  await expect(drawer).toHaveAttribute("aria-hidden", "false");
+
+  // Navigate via a link in the drawer
+  const thoughtsLink = drawer.getByRole("link", { name: "Thoughts" });
+  await expect(thoughtsLink).toBeVisible();
+  await thoughtsLink.click();
   await expect(page).toHaveURL(/\/thoughts$/);
-  await expect(drawer).toBeHidden();
+
+  // Drawer should be closed again
+  await expect(drawer).toHaveAttribute("aria-hidden", "true");
   await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 });
 
