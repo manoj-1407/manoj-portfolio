@@ -1,19 +1,18 @@
 import type { OpenSourceProject, OpenSourceEntry } from "@/lib/content/schema";
 
 /**
- * Open-source contribution ledger (PORTFOLIO_SPEC.md §3.10, §12.2).
+ * Open-source contribution ledger.
  *
- * Every entry below is a *verified* contribution recorded in the resume. PR
- * numbers and repository URLs are used verbatim where the spec supplies them;
- * contributions recorded as descriptions only (the Kubescape set) carry no
- * number or link yet — see §12.4 "confirm PR links to display".
+ * Every entry below was verified against the GitHub API
+ * (`author:manoj-1407 type:pr is:merged`) — numbers, titles and repositories
+ * are taken from the merged pull requests themselves, never estimated.
  *
- * Do not add entries that are not corroborated by §12.2.
+ * Do not add an entry unless it can be corroborated the same way.
  */
 
-/** Aggregate figures, taken as-is from §12.2 (never recomputed or invented). */
+/** Aggregate figures, counted from the same verified query. */
 export const openSourceStats = {
-  mergedPrs: 30,
+  mergedPrs: 31,
   repositories: 19,
   kubescapePrs: 12,
 } as const;
@@ -22,8 +21,16 @@ function pr(repo: string, number: number): string {
   return `${repo}/pull/${number}`;
 }
 
+const KUBESCAPE_ORG = "https://github.com/kubescape";
 const KUBESCAPE = "https://github.com/kubescape/kubescape";
-const FLUX = "https://github.com/fluxcd/flux2";
+const KUBESCAPE_REGOLIBRARY = "https://github.com/kubescape/regolibrary";
+const KUBESCAPE_NODE_AGENT = "https://github.com/kubescape/node-agent";
+const KUBESCAPE_SCANNER = "https://github.com/kubescape/kubescape-network-scanner";
+const KUBESCAPE_OPERATOR = "https://github.com/kubescape/operator";
+const KUBESCAPE_SYNCHRONIZER = "https://github.com/kubescape/synchronizer";
+const FLUX_ORG = "https://github.com/fluxcd";
+const KUSTOMIZE_CONTROLLER = "https://github.com/fluxcd/kustomize-controller";
+const FLUX_OPERATOR = "https://github.com/controlplaneio-fluxcd/flux-operator";
 const HAMI = "https://github.com/Project-HAMi/HAMi";
 const MESHERY = "https://github.com/meshery/meshery";
 const ZULIP = "https://github.com/zulip/zulip";
@@ -33,66 +40,112 @@ const NUSHELL = "https://github.com/nushell/nushell";
 const UUTILS = "https://github.com/uutils/coreutils";
 const PYLINT = "https://github.com/pylint-dev/pylint";
 
+/**
+ * Twelve merged pull requests across the Kubescape project: seven in the main
+ * scanner repository, and one each in regolibrary, node-agent, the network
+ * scanner, the operator and the synchronizer.
+ */
 const kubescapeEntries: OpenSourceEntry[] = [
   {
-    title: "Evidence pipeline formats",
-    impact: "Extended the scan evidence pipeline across HTML, SARIF and GitLab SAST outputs.",
+    number: 3032,
+    url: pr(KUBESCAPE, 3032),
+    title: "Evidence paths in the HTML report",
+    impact: "Show the current field value inline with each evidence path in the HTML output.",
   },
   {
-    title: "Secrets redaction flags",
-    impact: "Added flags to redact detected secrets from scan output.",
+    number: 3062,
+    url: pr(KUBESCAPE, 3062),
+    title: "Evidence paths in SARIF output",
+    impact: "Populate SARIF results with the current field value behind each evidence path.",
   },
   {
-    title: "Init-container secret gap",
-    impact: "Closed a detection gap where secrets mounted into init-containers were missed.",
+    number: 3182,
+    url: pr(KUBESCAPE, 3182),
+    title: "GitLab SAST solution field",
+    impact: "Fill the GitLab SAST Solution field with fix paths and current values.",
   },
   {
+    number: 3220,
+    url: pr(KUBESCAPE, 3220),
+    title: "Evidence and secrets flags",
+    impact: "Add the --show-evidence (-E) and --show-secrets flags to the scan command.",
+  },
+  {
+    number: 3484,
+    url: pr(KUBESCAPE, 3484),
     title: "Anonymizer env-var leak",
-    impact: "Fixed an environment-variable leak in the anonymizer.",
+    impact: "Anonymize environment-variable names that reference fieldRef and resourceFieldRef.",
   },
   {
-    title: "Operator TLS reload",
-    impact: "Fixed TLS certificate reload handling in the operator.",
+    number: 3502,
+    url: pr(KUBESCAPE, 3502),
+    title: "Label-selector validation",
+    impact: "Validate --label-selector inside ValidateCommonScanFlags.",
   },
   {
-    title: "Node-agent file-handle leak",
-    impact: "Fixed a file-handle leak in the node-agent.",
+    number: 3677,
+    url: pr(KUBESCAPE, 3677),
+    title: "GitHub Actions annotations",
+    impact: "Include evidence paths in GitHub Actions annotation messages.",
   },
   {
-    title: "Synchronizer unclosed body",
-    impact: "Closed an unclosed HTTP response body in the synchronizer.",
+    number: 797,
+    url: pr(KUBESCAPE_REGOLIBRARY, 797),
+    title: "regolibrary — init-container secrets",
+    impact: "Detect sensitive environment variables in initContainers and ephemeralContainers.",
   },
   {
-    title: "Network-scanner IP range",
-    impact: "Corrected IP range handling in the network scanner.",
+    number: 1039,
+    url: pr(KUBESCAPE_NODE_AGENT, 1039),
+    title: "node-agent — file-handle leak",
+    impact: "Close kernel variable files per entry instead of per directory.",
+  },
+  {
+    number: 57,
+    url: pr(KUBESCAPE_SCANNER, 57),
+    title: "network-scanner — IP ranges",
+    impact: "Expand IP ranges correctly when building the scan target list.",
+  },
+  {
+    number: 440,
+    url: pr(KUBESCAPE_OPERATOR, 440),
+    title: "operator — TLS certificate reload",
+    impact: "Reload the webhook TLS certificate when it rotates.",
+  },
+  {
+    number: 187,
+    url: pr(KUBESCAPE_SYNCHRONIZER, 187),
+    title: "synchronizer — auth response body",
+    impact: "Drain and close the auth server response body instead of leaking the connection.",
   },
 ];
 
 export const openSourceProjects: OpenSourceProject[] = [
   {
     name: "Kubescape",
-    description: "Kubernetes security posture, vulnerability scanning and compliance.",
-    repo: KUBESCAPE,
+    description:
+      "Kubernetes security posture, vulnerability scanning and compliance. My contributions span the scanner, its rule library, the node agent and the operator.",
+    repo: KUBESCAPE_ORG,
     language: "Go",
     entries: kubescapeEntries,
   },
   {
     name: "FluxCD",
     description: "GitOps toolkit for Kubernetes delivery.",
-    repo: FLUX,
+    repo: FLUX_ORG,
     language: "Go",
     entries: [
       {
         number: 1720,
-        url: pr(FLUX, 1720),
+        url: pr(KUSTOMIZE_CONTROLLER, 1720),
         title: "inventory.Diff complexity",
-        impact: "Rewrote inventory.Diff from O(n*m) to O(n+m) for large inventories.",
+        impact: "Rewrite inventory.Diff from O(n·m) to O(n+m) for large inventories.",
       },
       {
         number: 981,
-        url: pr(FLUX, 981),
+        url: pr(FLUX_OPERATOR, 981),
         title: "inventory.Diff follow-up",
-        impact: "Companion change to the inventory.Diff optimisation.",
+        impact: "Companion map-lookup change to the same diff routine in the operator.",
       },
     ],
   },
@@ -119,8 +172,8 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 19234,
         url: pr(MESHERY, 19234),
-        title: "UUID validation",
-        impact: "Added UUID validation.",
+        title: "Design ID validation",
+        impact: "Validate the design ID in DeleteMesheryPatternHandler.",
       },
     ],
   },
@@ -133,8 +186,8 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 38724,
         url: pr(ZULIP, 38724),
-        title: "Bulk DELETE",
-        impact: "Implemented bulk DELETE support.",
+        title: "Bulk alert-word deletion",
+        impact: "Use a bulk query for case-insensitive alert-word deletion.",
       },
     ],
   },
@@ -147,8 +200,8 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 2530,
         url: pr(GO_GIT, 2530),
-        title: "Globstar matching",
-        impact: "Fixed globstar (double-star) path matching, plus related follow-up fixes.",
+        title: "gitignore globstar",
+        impact: "Read a run of asterisks in .gitignore as a globstar.",
       },
     ],
   },
@@ -161,14 +214,14 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 3564,
         url: pr(RIPGREP, 3564),
-        title: "Fix",
-        impact: "Merged fix; see the pull request for details.",
+        title: "Dotfile detection",
+        impact: "Treat dotfiles that end in a dot as hidden.",
       },
       {
         number: 3565,
         url: pr(RIPGREP, 3565),
-        title: "Fix",
-        impact: "Merged fix; see the pull request for details.",
+        title: "CI dependency",
+        impact: "Install lz4 instead of the deprecated liblz4-tool package in CI.",
       },
     ],
   },
@@ -178,11 +231,36 @@ export const openSourceProjects: OpenSourceProject[] = [
     repo: NUSHELL,
     language: "Rust",
     entries: [
-      { number: 19285, url: pr(NUSHELL, 19285), title: "Crash fix", impact: "Fixed a crash." },
-      { number: 19286, url: pr(NUSHELL, 19286), title: "Crash fix", impact: "Fixed a crash." },
-      { number: 19288, url: pr(NUSHELL, 19288), title: "Crash fix", impact: "Fixed a crash." },
-      { number: 19295, url: pr(NUSHELL, 19295), title: "Crash fix", impact: "Fixed a crash." },
-      { number: 19296, url: pr(NUSHELL, 19296), title: "Crash fix", impact: "Fixed a crash." },
+      {
+        number: 19285,
+        url: pr(NUSHELL, 19285),
+        title: "roll — empty lists and records",
+        impact: "Fix a panic in roll on empty lists and records.",
+      },
+      {
+        number: 19286,
+        url: pr(NUSHELL, 19286),
+        title: "chunks — crash fix",
+        impact: "Fix a crash in the chunks command.",
+      },
+      {
+        number: 19288,
+        url: pr(NUSHELL, 19288),
+        title: "window — crash fix",
+        impact: "Fix a crash in the window command.",
+      },
+      {
+        number: 19295,
+        url: pr(NUSHELL, 19295),
+        title: "last — crash fix",
+        impact: "Fix a crash in the last command.",
+      },
+      {
+        number: 19296,
+        url: pr(NUSHELL, 19296),
+        title: "table --abbreviated — crash fix",
+        impact: "Fix a crash in table --abbreviated.",
+      },
     ],
   },
   {
@@ -194,8 +272,8 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 15558,
         url: pr(UUTILS, 15558),
-        title: "Fix",
-        impact: "Merged fix; see the pull request for details.",
+        title: "tr — character classes",
+        impact: "Allow any character class in set2 with -d and -s.",
       },
     ],
   },
@@ -208,8 +286,8 @@ export const openSourceProjects: OpenSourceProject[] = [
       {
         number: 11700,
         url: pr(PYLINT, 11700),
-        title: "Fix",
-        impact: "Merged fix; see the pull request for details.",
+        title: "Generated config plugins",
+        impact: "Include plugins named on the command line in the generated config.",
       },
     ],
   },

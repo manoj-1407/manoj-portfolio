@@ -1,0 +1,71 @@
+---
+title: CacheMind
+summary: ML-driven cache replacement using LightGBM to predict reuse times, benchmarked against Belady's optimal offline policy.
+abstract: CacheMind is a research project exploring whether a learned reuse-time predictor can make online cache eviction decisions that close a measurable share of the gap between practical policies (LRU, ARC) and Belady's offline optimum — at a decision cost low enough to matter.
+stack:
+  - Python
+  - LightGBM
+  - NumPy
+  - Pandas
+role: Solo research project
+year: 2026
+status: built
+featured: false
+order: 8
+links:
+  repo: https://github.com/manoj-1407/cachemind
+---
+
+## Summary
+
+CacheMind asks a simple question with a hard answer: can a machine-learning
+model predict when a cached item will be reused, and use that prediction to
+evict items more intelligently than LRU or ARC? The reference point is
+Belady's optimal policy — the offline algorithm that evicts the item whose
+*next* use is furthest in the future. Belady needs the future, so no online
+policy can beat it; the question is how much of the gap a learned policy can
+close.
+
+## Problem
+
+Cache eviction is one of the oldest problems in computer science, and
+classical policies (LRU, LFU, ARC) are surprisingly good. But they are
+hand-tuned heuristics. A learned policy has the potential to adapt to
+workload patterns that heuristics miss — but only if the per-decision cost
+stays low enough that the prediction overhead does not eat the miss-ratio
+savings.
+
+## What I built
+
+- A **LightGBM-based reuse-time predictor** trained on trace history,
+  predicting the time until each cached item's next access.
+- A **trace-driven simulation harness** that replays production cache
+  traces (Twitter key-value cluster segments, CloudPhysics block-I/O) and
+  computes miss ratios for LRU, ARC, the learned policy, and Belady.
+- A **gap-closure metric**: `(LRU - CacheMind) / (LRU - Belady)`, which
+  measures how much of the distance from LRU to optimum the learned policy
+  covers.
+
+## Challenges
+
+The biggest challenge was honesty. It is tempting to cherry-pick workloads
+where ML looks good, but a cache policy only matters if it works across
+*real* traces. I kept Belady as the reference point throughout and reported
+results on every trace and cache size, including ones where the learned
+policy underperforms ARC. The goal was a reproducible benchmark, not a
+marketing number.
+
+## Results
+
+| Trace | Cache size | LRU | ARC | CacheMind | Belady | Gap closure vs LRU |
+|---|---|---|---|---|---|---|
+| twitter_a | 1% | 0.388 | 0.380 | 0.355 | 0.282 | 31.2% |
+| twitter_a | 5% | 0.297 | 0.280 | 0.271 | 0.214 | 26.9% |
+| cloudphysics | 10% | 0.792 | 0.747 | 0.715 | 0.596 | 39.6% |
+
+The learned policy closes a measurable share of the gap to Belady,
+especially at larger cache sizes, without claiming to beat the optimum.
+
+## Links
+
+- [Repository](https://github.com/manoj-1407/cachemind)

@@ -4,8 +4,8 @@ Architecture Decision Records for the portfolio site. Spec §0.7 requires every
 dependency to be justified here (what, why, alternative rejected), and §9
 requires a new ADR for anything that extends beyond §2 of `PORTFOLIO_SPEC.md`.
 
-Status values: **Accepted** (in use), **Accepted — fallback** (used only when an
-external service is not configured), **Deferred** (deliberately not built).
+Status values: **Accepted** (in use), **Deferred** (deliberately not built),
+**Superseded** (removed from the build; kept so cross-references stay valid).
 
 ---
 
@@ -85,9 +85,9 @@ external service is not configured), **Deferred** (deliberately not built).
 
 ### D-008 — Zod v4 schemas as the content contract
 
-- **What**: `zod@^4.6.7` in `lib/content/schema.ts`, `lib/validators/contact.ts`.
-- **Why**: One validator validates both the build-time content tree (§8 — a bad
-  file throws with its path) and the contact payload at the API boundary.
+- **What**: `zod@^4.6.7` in `lib/content/schema.ts`.
+- **Why**: Validates the build-time content tree (§8) — a bad file throws with
+  its path instead of rendering `undefined`.
 - **Alternative rejected**: `valibot`/`arktype` (fine, but Zod is already the
   contract the spec's examples assume), hand-rolled guards (worse error output).
 
@@ -106,7 +106,7 @@ external service is not configured), **Deferred** (deliberately not built).
 - **What**: `rehype-slug@^6.0.0` for heading ids, `components/writing/Toc.tsx`
   for the sidebar.
 - **Why**: Stable heading anchors are needed for both the ToC links and deep
-  linking into posts (§2 `/writing/[slug]`).
+  linking into posts (§2 `/thoughts/[slug]`).
 - **Alternative rejected**: `rehype-autolink-headings` (adds visible link
   affordances the editorial layout does not want), `@mdx-js/*` plugins.
 
@@ -122,75 +122,24 @@ external service is not configured), **Deferred** (deliberately not built).
 
 ## Data, email and limits
 
-### D-012 — Postgres (Neon) with Drizzle ORM
+The first build shipped a contact form backed by Postgres, Resend and Upstash
+rate limiting. That entire surface was removed when the site became a static,
+file-rendered portfolio: there are no runtime APIs, no stored data and no
+secrets. The ADRs keep their original numbers so cross-references from the other
+docs stay valid, but each is **Superseded**.
 
-- **What**: `drizzle-orm@^0.45.4` + `postgres@^4.1.1`, schema in
-  `lib/db/schema.ts`, migrations in `drizzle/`.
-- **Why**: Contact submissions should outlive a single deploy and be queryable
-  (§2 `/contact`). Drizzle keeps the schema in TypeScript so it is typed next to
-  the validator, and `postgres` works over Neon's PgBouncer pooler with
-  `prepare: false`.
-- **Alternative rejected**: Prisma (heavier engine and a separate schema DSL),
-  a serverless KV store (worse for a table with indexes and status columns),
-  email-only (loses the record when Resend is down).
-
-### D-013 — Resend for transactional email
-
-- **What**: `resend@^6.41.0` in `lib/email/send.ts`.
-- **Why**: One HTTP call, no SMTP credentials, good default deliverability. When
-  `RESEND_API_KEY`/`CONTACT_TO_EMAIL` are absent it logs and returns
-  `{ delivered: false, reason: "email-not-configured" }` so local dev and CI work
-  without inbox access.
-- **Alternative rejected**: `nodemailer` over SMTP (more moving parts and
-  credentials), a third-party form backend (introduces an external processor for
-  data the spec wants stored locally).
-
-### D-014 — `@upstash/ratelimit` with a sliding window
-
-- **What**: `@upstash/ratelimit@^2.2.3` + `@upstash/redis@^1.41.1`,
-  `slidingWindow(5, "1 h")`, prefix `manoj-portfolio:contact`.
-- **Why**: A public POST endpoint (§2 `/contact`) needs a limit that survives
-  serverless cold starts; a sliding window avoids the burst-at-the-boundary
-  artefact of a fixed window.
-- **Alternative rejected**: A custom Redis script (reimplements the library),
-  `express-rate-limit` (needs a long-lived process), no limiting (invites abuse).
-
-### D-015 — In-memory rate-limit fallback
-
-- **Status**: Accepted — fallback.
-- **What**: When `UPSTASH_REDIS_REST_URL`/`_TOKEN` are unset, `lib/rate-limit.ts`
-  keeps a module-level `Map<string, number[]>` and `rateLimitBackend` reports
-  `"memory"`.
-- **Why**: Keeps dev, CI and a partially configured deploy working instead of
-  failing closed. The limitation is explicit and accepted: the store is
-  per-instance and resets on cold start, so it is a coarse guard, not a global
-  quota. `/api/health` surfaces which backend is active.
-- **Alternative rejected**: Refusing to start without Upstash (a config gap
-  should degrade, not break the contact path), silently no-op limiting.
-
-### D-016 — Silent fallback to static GitHub stats
-
-- **Status**: Accepted — fallback.
-- **What**: `lib/github/stats.ts` calls the search API when both `GITHUB_TOKEN`
-  and `GITHUB_USERNAME` are set, else serves `staticStats()`; a live figure is
-  merged with `Math.max(base.mergedPrs, live)` and `source` records which was
-  used.
-- **Why**: §1.1.2 wants verifiable evidence, and §9 treats an external API as a
-  risk. A static, curated number that never regresses keeps the site truthful
-  when GitHub is unreachable or the token is missing. A 24-hour revalidate keeps
-  the call well inside the unauthenticated rate limit.
-- **Alternative rejected**: Live-only (breaks the homepage when the API is down),
-  a build-time snapshot committed to the repo (goes stale silently).
-
-### D-017 — Hash IPs, never store them raw
-
-- **What**: `lib/hash.ts` — SHA-256 of `` `${salt}:${ip}` `` with `IP_HASH_SALT`.
-- **Why**: Abuse control needs a stable key, not a personal identifier. Hashing
-  keeps the rate-limit bucket stable while storing nothing that identifies a
-  visitor; with no salt it returns `null` and the limiter falls back to
-  `"anonymous"`.
-- **Alternative rejected**: Storing raw IPs (unnecessary personal data),
-  random per-request keys (defeats the limiter).
+- **D-012 — Postgres (Neon) + Drizzle ORM.** Removed: the site stores no data.
+  The `lib/db/*` client, `drizzle/` migrations and `drizzle-kit` are gone.
+- **D-013 — Resend for transactional email.** Removed: the site is front-end
+  only, so there is nothing to notify.
+- **D-014 — `@upstash/ratelimit` sliding window.** Removed with the endpoint it
+  protected.
+- **D-015 — In-memory rate-limit fallback.** Removed with D-014.
+- **D-016 — Live GitHub contribution counts.** Removed: the verified counts now
+  live in `content/open-source.ts` (`openSourceStats`) and are maintained by
+  hand instead of fetched at runtime.
+- **D-017 — Hash IPs, never store them raw.** Removed: no request IP is ever
+  collected.
 
 ---
 
@@ -209,8 +158,8 @@ external service is not configured), **Deferred** (deliberately not built).
 ### D-019 — `lucide-react` for interface icons
 
 - **What**: `lucide-react@^1.84.0`.
-- **Why**: A consistent, tree-shakeable stroke icon set for arrows, search,
-  theme and nav affordances, matching the thin-line editorial style.
+- **Why**: A consistent, tree-shakeable stroke icon set for arrows, theme and
+  nav affordances, matching the thin-line editorial style.
 - **Alternative rejected**: `react-icons` (bundles many families), hand-drawn
   interface icons (inconsistent stroke weights).
 
@@ -246,31 +195,36 @@ external service is not configured), **Deferred** (deliberately not built).
 
 ### D-023 — Content Security Policy without a nonce
 
-- **What**: `next.config.ts` sets `script-src 'self' 'unsafe-inline'`,
-  `style-src 'self' 'unsafe-inline'`, `frame-ancestors 'none'`, `object-src
-  'none'`, `base-uri 'self'`, `form-action 'self'`. The theme bootstrap lives in
-  `public/theme-init.js` and is loaded with `next/script`
-  `strategy="beforeInteractive"` instead of an inline `<script>`.
+- **What**: `next.config.ts` sets `default-src 'self'`, `script-src 'self'
+  'unsafe-inline'` (plus `'unsafe-eval'` in development only), `style-src 'self'
+  'unsafe-inline'`, `frame-ancestors 'self'`, `object-src 'self'` (so the résumé
+  page can embed its own PDF), `base-uri 'self'`, `form-action 'self'`. The
+  theme bootstrap lives in `public/theme-init.js` and is loaded with
+  `next/script` `strategy="beforeInteractive"` instead of an inline `<script>`.
 - **Why**: A per-request nonce forces every page to be dynamically rendered
   (breaking static generation and CDN caching) and needs middleware to thread the
   nonce through Next's inline hydration scripts. Keeping the bootstrap in a
   same-origin file lets the policy stay **origin-locked** with no `unsafe-eval`
-  and no third-party script origin, which is the real win. `'unsafe-inline'` is
-  retained because Next injects its own inline bootstrap for hydration. This is
-  the trade-off the spec's §4 explicitly names ("CSP without nonce").
+  in production and no third-party script origin, which is the real win.
+  `'unsafe-inline'` is retained because Next injects its own inline bootstrap for
+  hydration. This is the trade-off the spec's §4 explicitly names ("CSP without
+  nonce").
 - **Alternative rejected**: Nonce-based CSP (dynamic rendering cost for a static
   content site), hash-based CSP (Next's inline scripts change per build),
-  skipping CSP (the site has a form endpoint).
+  skipping CSP (cheap defence-in-depth regardless).
 
-### D-024 — Résumé as HTML with print-to-PDF
+### D-024 — Résumé as a committed PDF, previewed in-page
 
-- **What**: `/resume` renders the résumé in-page; `components/resume/PrintButton.tsx`
-  calls `window.print()` with a print stylesheet.
-- **Why**: One source of truth (§1.1.3) — the page and the "PDF" can never drift
-  apart, and the HTML version is selectable, searchable and screen-reader
-  friendly. The browser's print dialog produces the download on demand.
-- **Alternative rejected**: A committed PDF (a second artefact to keep in sync
-  and to re-export by hand), a PDF-only résumé (worse for accessibility and SEO).
+- **What**: `/resume` embeds `public/G_Manoj_resume.pdf` in an `<object>` and
+  offers a real download (`download="G_Manoj_Resume.pdf"`) plus an "Open in new
+  tab" link.
+- **Why**: The owner supplies a single PDF as the canonical résumé, so the page
+  previews and downloads exactly that file — there is one artefact to maintain,
+  and the PDF itself carries the selectable text. CSP `object-src 'self'` and
+  `X-Frame-Options: SAMEORIGIN` permit the same-origin embed.
+- **Alternative rejected**: A hand-built HTML résumé with print-to-PDF (a second
+  source of truth that drifts from the PDF), linking the PDF without a preview
+  (worse for a visitor who just wants to read it).
 
 ### D-025 — Hand-rolled RSS route
 
@@ -285,17 +239,17 @@ external service is not configured), **Deferred** (deliberately not built).
 
 - **What**: `vitest@^5.1.2`, `@vitejs/plugin-react`, `jsdom@^31.0.1`,
   `@testing-library/{react,jest-dom,user-event}`.
-- **Why**: §5 asks for unit tests of the pure logic (validators, rate-limit
-  window, slug/anchor helpers, formatting). Vitest reuses the Vite/esbuild
-  pipeline already present for Tailwind, so there is no second compiler.
+- **Why**: §5 asks for unit tests of the pure logic (anchor/slug helpers, link
+  safety, SEO metadata, formatting). Vitest reuses the Vite/esbuild pipeline
+  already present for Tailwind, so there is no second compiler.
 - **Alternative rejected**: Jest (a separate transform config and slower cold
   start for the same coverage).
 
 ### D-027 — Playwright + axe-core for E2E and accessibility
 
 - **What**: `@playwright/test@^1.65.1`, `@axe-core/playwright@^4.14.1`, five
-  projects (`desktop-chromium`, `desktop-webkit`, `mobile-chromium`,
-  `tablet-chromium`, `mobile-safari`).
+  projects (`desktop-chromium`, `desktop-firefox`, `desktop-webkit`,
+  `mobile-chromium`, `tablet-chromium`).
 - **Why**: §5 requires real-browser E2E and an accessibility gate; §10 sets AA.
   `@axe-core/playwright` runs the WCAG 2.0/2.1/2.2 A+AA rule set against every
   §2 route, which is how the bare scrollable `<pre>` and the 4.31:1 button were
@@ -324,15 +278,10 @@ external service is not configured), **Deferred** (deliberately not built).
 
 ### D-030 — Drizzle Kit for migrations
 
-- **What**: `drizzle-kit@^0.31.11`, `db:generate` / `db:migrate` / `db:push`.
-- **Why**: Keeps the DB schema versioned in git alongside the code (D-012);
-  `push` is convenient in development, `generate` + `migrate` is the production
-  path. A package-manager override raises the deprecated loader's nested
-  `esbuild` from the vulnerable 0.18 line to `^0.25.12`; the supported public
-  Drizzle Kit release still depends on that loader, and the override retains its
-  compatible API while clearing the advisory.
-- **Alternative rejected**: Raw SQL files only (no drift detection), runtime
-  auto-migration (surprising writes in production).
+- **Status**: Superseded.
+- **What/Why**: Removed with the database (D-012). `drizzle-kit`, the
+  `db:generate` / `db:migrate` / `db:push` scripts and the
+  `@esbuild-kit/core-utils` esbuild override it required are all gone.
 
 ---
 
@@ -340,8 +289,10 @@ external service is not configured), **Deferred** (deliberately not built).
 
 ### D-031 — Custom cursor is decorative, not a feature
 
-- **What**: `components/cursor/CustomCursor.tsx` renders only for fine pointers,
-  respects `prefers-reduced-motion`, and never replaces the native cursor.
+- **What**: `components/cursor/CustomCursor.tsx` renders only for fine pointers
+  and is disabled under `prefers-reduced-motion`; it hides the native cursor
+  (via `body[data-custom-cursor="true"]`) only while it is active and falls back
+  to the native cursor otherwise.
 - **Why**: §3 allows restrained craft details; this one is opt-out-safe and adds
   no dependency.
 - **Alternative rejected**: A cursor library (unnecessary JS), removing it (it is

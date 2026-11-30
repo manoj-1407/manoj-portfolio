@@ -10,9 +10,7 @@ const STATIC_ROUTES: {
   { path: "/", priority: 1, changeFrequency: "monthly" },
   { path: "/work", priority: 0.9, changeFrequency: "monthly" },
   { path: "/open-source", priority: 0.9, changeFrequency: "monthly" },
-  { path: "/writing", priority: 0.8, changeFrequency: "weekly" },
-  { path: "/services", priority: 0.8, changeFrequency: "monthly" },
-  { path: "/contact", priority: 0.7, changeFrequency: "yearly" },
+  { path: "/thoughts", priority: 0.8, changeFrequency: "weekly" },
   { path: "/about", priority: 0.7, changeFrequency: "monthly" },
   { path: "/resume", priority: 0.6, changeFrequency: "monthly" },
   { path: "/now", priority: 0.5, changeFrequency: "monthly" },
@@ -37,7 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const posts: MetadataRoute.Sitemap = getPosts().map((post) => ({
-    url: `${site.url}/writing/${post.slug}`,
+    url: `${site.url}/thoughts/${post.slug}`,
     lastModified: new Date(post.frontmatter.date),
     changeFrequency: "yearly",
     priority: 0.6,

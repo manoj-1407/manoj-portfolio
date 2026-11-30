@@ -35,15 +35,5 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: {
-      /**
-       * The contact tests send their own `x-forwarded-for` so each case gets a
-       * private rate-limit bucket. Without a salt `hashIp` returns null and every
-       * request collapses into one shared "anonymous" bucket (§4.5). Test mode
-       * permits the production build to exercise the no-service fallback.
-       */
-      IP_HASH_SALT: "e2e-only-salt",
-      CONTACT_TEST_MODE: "true",
-    },
   },
 });

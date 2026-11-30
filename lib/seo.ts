@@ -71,9 +71,10 @@ export function personJsonLd() {
     name: site.name,
     alternateName: site.handle,
     url: site.url,
-    jobTitle: "Backend and distributed systems engineer",
-    knowsAbout: ["Distributed systems", "Go", "Java", "PostgreSQL", "Kubernetes", "Open source"],
-    sameAs: ["https://github.com/manoj-1407"],
+    jobTitle: "Student — aspiring software engineer",
+    knowsAbout: ["Distributed systems", "Go", "Java", "Python", "Open source"],
+    sameAs: ["https://github.com/manoj-1407", "https://www.linkedin.com/in/g-manoj-kumar-50711237a/"],
+    email: "mailto:manojkumar148700@gmail.com",
   };
 }
 

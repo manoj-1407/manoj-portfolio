@@ -1,10 +1,10 @@
 import { Section } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
-import { getGithubStats } from "@/lib/github/stats";
+import { openSourceStats } from "@/content/open-source";
 
 /** "Open source in numbers" — real counts only (§3.10, §12.2). */
-export async function OpenSourceNumbers() {
-  const stats = await getGithubStats();
+export function OpenSourceNumbers() {
+  const stats = openSourceStats;
 
   const figures = [
     { value: stats.mergedPrs, label: "Merged pull requests" },
@@ -32,11 +32,7 @@ export async function OpenSourceNumbers() {
           </div>
         ))}
       </dl>
-      <p className="type-mono mt-8 text-muted">
-        {stats.source === "github"
-          ? "Pull-request count verified against the GitHub API (refreshed daily)."
-          : "Counts from a manually verified contribution log."}
-      </p>
+      <p className="type-mono mt-8 text-muted">Counts from a manually verified contribution log.</p>
     </Section>
   );
 }

@@ -1,31 +1,27 @@
 import { Container } from "@/components/ui/Container";
+import { Section } from "@/components/ui/Section";
 import { Hero } from "@/components/sections/Hero";
 import { SelectedWork } from "@/components/sections/SelectedWork";
 import { OpenSourceNumbers } from "@/components/sections/OpenSourceNumbers";
-import { ServicesTeaser } from "@/components/sections/ServicesTeaser";
 import { LatestWriting } from "@/components/sections/LatestWriting";
-import { ContactCta } from "@/components/sections/ContactCta";
-import { RaftCluster } from "@/components/raft/RaftCluster";
+import { Playground } from "@/components/sections/Playground";
 import { site } from "@/content/site";
 
 /**
- * Home (§3.10): hero, selected work (3), open-source numbers, services teaser,
- * latest writing (2) and the contact CTA. Sections whose content is not yet
- * real are hidden via `site.sections` rather than shipped empty (§9).
+ * Home: hero, selected work, open-source numbers, latest thoughts, and a small
+ * playable easter egg. Sections whose content is not yet real are hidden via
+ * `site.sections`.
  */
 export default function HomePage() {
   return (
     <Container>
-      <Hero>
-        <RaftCluster />
-      </Hero>
-
+      <Hero />
       {site.sections.work && <SelectedWork />}
       {site.sections.openSource && <OpenSourceNumbers />}
-      {site.sections.services && <ServicesTeaser />}
       {site.sections.writing && <LatestWriting />}
-
-      <ContactCta />
+      <Section label="Just for fun" title="A little playground">
+        <Playground />
+      </Section>
     </Container>
   );
 }

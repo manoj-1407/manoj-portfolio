@@ -9,7 +9,7 @@ import { pluralise } from "@/lib/utils/format";
 export const metadata: Metadata = buildMetadata({
   title: "Work",
   description:
-    "Case studies for backend and distributed-systems projects: the problem, the constraints, the architecture, the decisions and the tests.",
+    "Things I've built and shipped — the problem, the constraints, what I got stuck on, how I got through it, and what the project was for.",
   path: "/work",
 });
 
@@ -20,8 +20,8 @@ export default function WorkPage() {
     <Container>
       <PageHeader
         label="Selected work"
-        title="Systems built and shipped"
-        intro={`${items.length} ${pluralise(items.length, "case study", "case studies")}. Each one covers the problem, the constraints, the architecture and the trade-offs — evidence first, adjectives last.`}
+        title="Things I built to understand them"
+        intro={`${items.length} ${pluralise(items.length, "project", "projects")}. Each one explains the problem, the constraints, the architecture, what actually went wrong, and how it turned out — the story, not just the result.`}
       />
       <WorkIndex items={items} />
       <div className="pb-[var(--space-6)]" />

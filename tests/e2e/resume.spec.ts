@@ -1,31 +1,18 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Résumé (§3.10). The download affordance is the browser's own "Save as PDF",
- * so the test asserts that the button calls window.print() rather than trusting
- * a stale file to exist.
+ * Résumé (§3.10). The page previews the PDF inline and offers a real download,
+ * so the test asserts that the download affordance points at the PDF file.
  */
 
-test("the résumé renders and its download button prints the page", async ({ page }) => {
-  await page.addInitScript(() => {
-    const scope = window as unknown as { __printed?: boolean };
-    scope.__printed = false;
-    window.print = () => {
-      scope.__printed = true;
-    };
-  });
-
+test("the résumé renders and offers a downloadable PDF", async ({ page }) => {
   await page.goto("/resume");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("G. Manoj Kumar");
   await expect(page.getByText("Geethanjali College of Engineering and Technology")).toBeVisible();
 
-  const download = page.getByRole("button", { name: "Download as PDF" });
+  const download = page.getByRole("link", { name: "Download PDF" });
   await expect(download).toBeVisible();
-  await download.click();
-
-  const printed = await page.evaluate(
-    () => (window as unknown as { __printed?: boolean }).__printed ?? false,
-  );
-  expect(printed).toBe(true);
+  await expect(download).toHaveAttribute("href", "/G_Manoj_resume.pdf");
+  await expect(download).toHaveAttribute("download");
 });

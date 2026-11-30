@@ -13,21 +13,29 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const PAGE_LABELS: Record<string, string> = {
-  home: "Backend and distributed systems engineer",
+  home: "Curious student & aspiring software engineer",
   work: "Selected work",
   "open-source": "Open source",
-  writing: "Writing",
-  services: "Services",
+  thoughts: "Thoughts",
   about: "About",
   resume: "Résumé",
-  contact: "Contact",
   now: "Now",
 };
 
-const PAPER = "#F3EFE6";
-const INK = "#15140F";
-const MUTED = "#6B665A";
-const ACCENT = "#C2410C";
+const PAPER = "#F2EFE4";
+const INK = "#17251F";
+const MUTED = "#6B7A71";
+const ACCENT = "#7C2531";
+const ACCENT_2 = "#1D6B5C";
+
+/** The brand seal, inlined so the card renders without a network fetch. */
+const MARK_URI = `data:image/svg+xml;base64,${Buffer.from(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+    `<circle cx="32" cy="32" r="31" fill="${ACCENT}"/>` +
+    `<circle cx="32" cy="32" r="23.5" fill="none" stroke="${ACCENT_2}" stroke-width="3.4"/>` +
+    `<path d="M21 43V21.5l11 10.4 11-10.4V43" fill="none" stroke="${PAPER}" stroke-width="6.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `</svg>`,
+).toString("base64")}`;
 
 function resolve(slug: string[]): { eyebrow: string; title: string } {
   const [first, second] = slug;
@@ -36,9 +44,9 @@ function resolve(slug: string[]): { eyebrow: string; title: string } {
     const project = getProject(second);
     if (project) return { eyebrow: "Case study", title: project.frontmatter.title };
   }
-  if (first === "writing" && second) {
+  if (first === "thoughts" && second) {
     const post = getPost(second);
-    if (post) return { eyebrow: "Writing", title: post.frontmatter.title };
+    if (post) return { eyebrow: "Thoughts", title: post.frontmatter.title };
   }
 
   const key = first ?? "home";
@@ -48,7 +56,7 @@ function resolve(slug: string[]): { eyebrow: string; title: string } {
 export function generateStaticParams() {
   const pages = Object.keys(PAGE_LABELS).map((key) => ({ slug: [key] }));
   const projects = getProjects().map((project) => ({ slug: ["work", project.slug] }));
-  const posts = getPosts().map((post) => ({ slug: ["writing", post.slug] }));
+  const posts = getPosts().map((post) => ({ slug: ["thoughts", post.slug] }));
   return [...pages, ...projects, ...posts];
 }
 
@@ -81,7 +89,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           color: MUTED,
         }}
       >
-        <span>{site.name}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={MARK_URI} width={56} height={56} alt="" />
+          <span>{site.name}</span>
+        </div>
         <span>{site.handle}</span>
       </div>
 
@@ -93,7 +105,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
       </div>
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 22, color: MUTED }}>
-        <span>30 merged PRs · 19 repositories · Kubescape, FluxCD, nushell</span>
+        <span>31 merged PRs · 19 repositories · Kubescape, Flux, nushell</span>
         <span>{site.url.replace(/^https?:\/\//, "")}</span>
       </div>
     </div>,

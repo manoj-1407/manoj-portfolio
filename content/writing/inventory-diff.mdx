@@ -1,6 +1,6 @@
 ---
 title: Rewriting inventory.Diff from O(n*m) to O(n+m)
-date: 2026-01-18
+date: 2026-08-19
 type: research
 status: published
 tags:
@@ -60,5 +60,5 @@ the data is already resident.
 The interesting part is not the optimisation; it is that the quadratic version
 survives review because it reads as obviously correct. Complexity that only
 appears at scale hides well inside straight-line code. Two pull requests landed
-this change: [#1720](https://github.com/fluxcd/flux2/pull/1720) and
-[#981](https://github.com/fluxcd/flux2/pull/981).
+this change: [kustomize-controller #1720](https://github.com/fluxcd/kustomize-controller/pull/1720)
+and [flux-operator #981](https://github.com/controlplaneio-fluxcd/flux-operator/pull/981).

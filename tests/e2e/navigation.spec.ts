@@ -9,11 +9,9 @@ import { expect, test } from "@playwright/test";
 const NAV = [
   { label: "Work", path: "/work" },
   { label: "Open Source", path: "/open-source" },
-  { label: "Writing", path: "/writing" },
-  { label: "Services", path: "/services" },
+  { label: "Thoughts", path: "/thoughts" },
   { label: "About", path: "/about" },
   { label: "Resume", path: "/resume" },
-  { label: "Contact", path: "/contact" },
 ] as const;
 
 test("the desktop nav reaches every primary route and marks the current one", async ({ page }) => {
@@ -41,8 +39,8 @@ test("the mobile drawer opens, navigates and closes itself", async ({ page }) =>
   await page.getByRole("button", { name: "Open menu" }).click();
   await expect(drawer).toBeVisible();
 
-  await drawer.getByRole("link", { name: "Writing", exact: true }).click();
-  await expect(page).toHaveURL(/\/writing$/);
+  await drawer.getByRole("link", { name: "Thoughts", exact: true }).click();
+  await expect(page).toHaveURL(/\/thoughts$/);
   await expect(drawer).toBeHidden();
   await expect(page.getByRole("button", { name: "Open menu" })).toBeVisible();
 });

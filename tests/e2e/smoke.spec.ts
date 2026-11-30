@@ -10,14 +10,12 @@ const ROUTES = [
   "/",
   "/work",
   "/open-source",
-  "/writing",
-  "/services",
+  "/thoughts",
   "/about",
   "/resume",
-  "/contact",
   "/now",
   "/work/helios",
-  "/writing/inventory-diff",
+  "/thoughts/inventory-diff",
 ] as const;
 
 test.describe("routes render", () => {

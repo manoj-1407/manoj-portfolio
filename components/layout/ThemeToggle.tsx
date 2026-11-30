@@ -11,7 +11,7 @@ const LABELS: Record<Theme, string> = {
   system: "System theme",
 };
 
-/** Cycles light → dark → system (§2). Keyboard-operable, 44px target. */
+/** Cycles light → dark → system. Keyboard-operable, 44px target. */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
@@ -24,9 +24,13 @@ export function ThemeToggle() {
       onClick={() => setTheme(next)}
       aria-label={`${LABELS[theme]}. Switch to ${LABELS[next].toLowerCase()}.`}
       title={LABELS[theme]}
-      className="inline-flex size-11 items-center justify-center border border-transparent text-muted transition-colors hover:border-line hover:text-ink"
+      className="clay-chip group inline-flex size-11 items-center justify-center text-muted transition-colors hover:text-accent"
     >
-      <Icon aria-hidden className="size-[1.05rem]" strokeWidth={1.5} />
+      <Icon
+        aria-hidden
+        className="size-[1.05rem] transition-transform duration-500 group-hover:rotate-[35deg]"
+        strokeWidth={1.5}
+      />
     </button>
   );
 }

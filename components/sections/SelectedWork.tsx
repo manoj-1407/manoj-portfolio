@@ -11,7 +11,7 @@ export function SelectedWork() {
   return (
     <Section
       label="Selected work"
-      title="Systems built and shipped"
+      title="A few things I made"
       action={
         <Button href="/work" variant="ghost">
           All work →

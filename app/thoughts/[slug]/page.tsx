@@ -23,13 +23,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return buildMetadata({
       title: "Post not found",
       description: "This post does not exist.",
-      path: `/writing/${slug}`,
+      path: `/thoughts/${slug}`,
     });
   }
   return buildMetadata({
     title: doc.frontmatter.title,
     description: doc.frontmatter.summary,
-    path: `/writing/${slug}`,
+    path: `/thoughts/${slug}`,
     type: "article",
     publishedTime: doc.frontmatter.date,
     tags: doc.frontmatter.tags,
@@ -88,7 +88,7 @@ export default async function PostPage({ params }: Props) {
             articleJsonLd({
               title: frontmatter.title,
               description: frontmatter.summary,
-              path: `/writing/${slug}`,
+              path: `/thoughts/${slug}`,
               publishedTime: frontmatter.date,
               tags: frontmatter.tags,
             }),
@@ -97,11 +97,8 @@ export default async function PostPage({ params }: Props) {
       />
 
       <div className="flex flex-wrap items-center gap-4 border-t border-line py-[var(--space-5)]">
-        <Button href="/writing" variant="ghost">
-          ← All writing
-        </Button>
-        <Button href="/contact" variant="primary">
-          Start a project
+        <Button href="/thoughts" variant="ghost">
+          ← All thoughts
         </Button>
       </div>
 

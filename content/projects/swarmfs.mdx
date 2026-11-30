@@ -1,0 +1,55 @@
+---
+title: SwarmFS
+summary: A network-aware P2P file distribution system with an adaptive peer scheduler that scores peers by observed RTT, throughput, loss and load.
+abstract: SwarmFS is a from-scratch P2P file distribution system built as a Computer Networks project. Instead of asking "who has this piece?" like a torrent client, SwarmFS asks "who should I get this piece from right now?" — continuously scoring peers by observed network conditions and assigning pieces to the best available peer.
+stack:
+  - Go
+  - TCP
+  - JSON wire protocol
+role: Solo project
+year: 2025
+status: built
+featured: false
+order: 9
+links:
+  repo: https://github.com/manoj-1407/swarmfs
+---
+
+## Summary
+
+SwarmFS is a P2P file distribution system where the network-aware piece
+scheduler is the research contribution. A BitTorrent client answers
+"who has this piece?"; SwarmFS answers "who should I get this piece from
+*right now*?" by continuously scoring each peer by observed RTT,
+throughput, loss rate, stability, and current load.
+
+## Problem
+
+BitTorrent's rarest-first and tit-for-tat strategies are robust, but they
+do not adapt to real-time network conditions. If one peer suddenly has
+high packet loss or low throughput, the downloader should avoid it — but
+a naive scheduler keeps sending pieces to it until it times out.
+
+## What I built
+
+- **Adaptive peer scheduler** — `Score(peer) = 0.35·tput + 0.30·rtt + 0.25·loss + 0.05·stab − 0.05·load`, continuously updated from observed metrics.
+- **EWMA monitoring** — exponentially weighted moving averages of RTT,
+  throughput, and loss per peer, from both passive observations and active
+  probes.
+- **Length-prefixed JSON wire protocol** over TCP for tracker, peer, and
+  piece messages.
+- **N=4 parallel download workers**, one persistent connection per peer,
+  with rarest-first piece ordering.
+
+## Challenges
+
+The scheduler weights are a balance: weight throughput too high and you
+ignore reliability; weight loss too high and you underuse fast-but-flaky
+peers. I tested the scheduler under degraded network conditions (latency
+injection, packet loss, bandwidth caps) and confirmed that the adaptive
+scheduler completes downloads faster and with fewer failures than random
+peer selection.
+
+## Links
+
+- [Repository](https://github.com/manoj-1407/swarmfs)

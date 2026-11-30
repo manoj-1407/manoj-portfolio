@@ -1,0 +1,59 @@
+---
+title: Nexara
+summary: A multi-role workflow and approval platform with real-time notifications, role-based dashboards, SLA auto-escalation and a full audit trail.
+abstract: Nexara is a full-stack workflow platform where employees submit requests, managers approve or escalate them through configurable multi-step workflows, and admins manage the organisation. The backend is Node.js/Express with JWT auth, refresh token rotation, TOTP 2FA, Redis rate limiting and SLA-based auto-escalation. The frontend is a React 18 SPA with role-based dashboards, Recharts analytics, Framer Motion transitions and a Three.js landing page.
+stack:
+  - Node.js
+  - React
+  - PostgreSQL
+  - Redis
+  - Socket.io
+role: Solo project
+year: 2025
+status: built
+featured: false
+order: 10
+links:
+  repo: https://github.com/manoj-1407/nexara
+---
+
+## Summary
+
+Nexara is a full-stack workflow and approval platform. Employees submit
+requests, managers approve or escalate them through configurable multi-step
+workflows, and admins manage the entire organisation — all with live
+Socket.io updates and every action permanently logged.
+
+## Problem
+
+Approval workflows in real organisations are messy: requests get stuck,
+managers miss deadlines, and there is no audit trail of who decided what
+and when. Building this end-to-end forced me to handle authentication,
+authorisation, real-time updates, background jobs, and analytics together.
+
+## What I built
+
+**Backend (Node.js, Express, PostgreSQL, Redis):**
+- JWT auth with refresh token rotation and TOTP two-factor authentication.
+- Redis-backed rate limiting and SLA-based auto-escalation (requests that
+  sit too long are automatically escalated to the next level).
+- Email digest jobs and a full audit trail of every action.
+- Socket.io for real-time notification delivery.
+
+**Frontend (React 18, Vite, Tailwind):**
+- Role-based dashboards for employees, managers and admins.
+- Recharts analytics and Framer Motion transitions.
+- A Three.js landing page, dark/light theme, and PWA support.
+
+## Challenges
+
+The hardest part was the SLA auto-escalation engine. A request should
+escalate automatically after a deadline, but the escalation itself must be
+idempotent — restarting the backend must not re-escalate or double-escalate
+a request. I solved this with a database-driven scheduler that marks each
+escalation as processed atomically, and Redis for distributed locking to
+prevent two worker instances from processing the same deadline.
+
+## Links
+
+- [Repository](https://github.com/manoj-1407/nexara)

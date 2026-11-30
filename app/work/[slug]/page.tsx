@@ -53,7 +53,7 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <Container>
       <PageHeader
-        label={`${frontmatter.category.join(" · ")} · ${frontmatter.year}`}
+        label={`Case study · ${frontmatter.year}`}
         title={frontmatter.title}
         intro={frontmatter.abstract}
         action={
@@ -139,10 +139,23 @@ export default async function ProjectPage({ params }: Props) {
         <Mdx source={body} />
       </article>
 
-      <div className="border-t border-line py-[var(--space-5)]">
-        <Button href="/contact" variant="primary">
-          Discuss a similar project
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-[var(--space-5)]">
+        <div className="flex flex-wrap gap-3">
+          {live && (
+            <Button href={live} variant="primary" external>
+              Open the live site ↗
+            </Button>
+          )}
+          {repo && (
+            <Button href={repo} external>
+              View the code ↗
+            </Button>
+          )}
+          <Button href="/work" variant="ghost">
+            ← All work
+          </Button>
+        </div>
+        <p className="type-mono text-muted">Happy to talk through any of this.</p>
       </div>
     </Container>
   );

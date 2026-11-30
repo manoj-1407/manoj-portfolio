@@ -4,8 +4,8 @@ import { cleanup } from "@testing-library/react";
 
 /**
  * jsdom does not implement matchMedia or IntersectionObserver, both of which the
- * theme controller, the scroll reveals and the Raft demo rely on. Stub them so
- * components can mount in tests.
+ * theme controller and the scroll reveals rely on. Stub them so components can
+ * mount in tests.
  */
 
 if (!window.matchMedia) {

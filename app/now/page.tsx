@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Button } from "@/components/ui/Button";
 import { nowItems, nowReading, nowUpdated } from "@/content/now";
 import { buildMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils/format";
 
 export const metadata: Metadata = buildMetadata({
   title: "Now",
-  description: "What G. Manoj Kumar is working on right now — projects, open-source work and availability.",
+  description:
+    "What G. Manoj Kumar is working on right now — projects, open-source work and what I'm exploring.",
   path: "/now",
 });
 
@@ -17,7 +17,7 @@ export default function NowPage() {
     <Container>
       <PageHeader
         label="Now"
-        title="What I am working on"
+        title="What I'm up to"
         intro={`A snapshot, not a feed. Last updated ${formatDate(nowUpdated)}.`}
       />
 
@@ -43,12 +43,6 @@ export default function NowPage() {
           ))}
         </ul>
       </section>
-
-      <div className="border-t border-line py-[var(--space-5)]">
-        <Button href="/contact" variant="primary">
-          Start a project
-        </Button>
-      </div>
     </Container>
   );
 }

@@ -5,12 +5,13 @@ import { cn } from "@/lib/utils/cn";
 type Variant = "primary" | "secondary" | "ghost";
 
 const base =
-  "inline-flex items-center justify-center gap-2 text-[0.9375rem] font-medium tracking-tight transition-colors duration-200 min-h-11 px-5";
+  "group relative inline-flex items-center justify-center gap-2 rounded-full text-[0.9375rem] font-medium tracking-tight transition-all duration-200 ease-[var(--ease-out)] min-h-11 px-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-bg hover:opacity-90",
-  secondary: "border border-line text-ink hover:border-ink/60 hover:bg-surface",
-  ghost: "text-ink hover:text-accent",
+  primary:
+    "bg-accent text-bg shadow-[var(--shadow-2)] hover:-translate-y-0.5 hover:shadow-[var(--shadow-3)] active:translate-y-0",
+  secondary: "glass-card text-ink hover:-translate-y-0.5 hover:border-accent/40",
+  ghost: "text-muted hover:text-accent underline-offset-4 hover:underline decoration-1",
 };
 
 export function Button({

@@ -1,0 +1,73 @@
+---
+title: Permit to Open
+summary: A QR permit-to-work system for manhole and drain covers, with a hash-chained, Ed25519-signed log — so any edit to the record is instantly visible to anyone who scans it.
+abstract: "An open manhole is a lethal hazard, and the paper trail behind one is usually nothing more than a promise. Permit to Open turns every cover into a signed record: a crew opens a permit, scans a QR tag to see who is responsible and when the cover is due back, closes it with a photo, and a different person has to verify the closure. Every event is hash-chained and Ed25519-signed, so tampering with the log shows up as LOG TAMPERED on the public page."
+stack:
+  - Python
+  - FastAPI
+  - Ed25519
+  - QR codes
+role: Team project — Team Aikta, Seva First Innovation Challenge 2026
+year: 2026
+status: built
+featured: false
+order: 4
+links:
+  repo: https://github.com/manoj-1407/permit-to-open
+---
+
+## Purpose
+
+Crews open manholes and drain covers every day for cleaning and repair. The
+danger is not the work — it is the cover left open, or half-restored, with
+nobody accountable. The project started from a simple question: what if the
+cover itself could tell you who opened it, why, and when it is meant to be
+closed again?
+
+So the cover carries a **QR tag**. Anyone — a passer-by, a supervisor, an
+auditor — can scan it and see the live state of the permit, without an account
+and without asking anyone's permission.
+
+## How it works
+
+1. A crew **opens a permit**: who, which agency, location, reason, expected
+   minutes, a protection checklist (barricade, sign, reflector) and a photo.
+2. Anyone **scans the QR tag** to see who opened the cover, when, and when it
+   is due.
+3. The crew **closes it** with a photo of the restored cover.
+4. A **different person must verify** the closure. The same person is rejected
+   — the whole point is that one pair of hands can't be the only witness.
+5. Every event is **hash-chained and Ed25519-signed**. Editing any logged entry
+   makes the page show **LOG TAMPERED**.
+6. A **supervisor view** lists everything not yet verified, with overdue permits
+   in red, and `/export.csv` gives pilot data.
+
+## What made it hard
+
+The interesting constraint was **accountability without an identity system**.
+The first design assumed users would log in — but a login system nobody adopts
+is just friction, and a supervisor watching a dashboard is not the same as a
+record the public can check. That pushed two decisions:
+
+- **Make tampering visible, not impossible.** Instead of trying to stop edits
+  with access control, every event is chained to the hash of the one before it
+  and signed. You can still edit the file, but you cannot edit it and keep the
+  chain consistent — the page simply says LOG TAMPERED. Verification needs no
+  secret.
+- **The same person cannot verify their own closure.** Enforcement lives in the
+  flow, not in a role table, because there is no role table.
+
+It's served by a small FastAPI app (`python -m uvicorn app:app`) that runs
+easily on a laptop, so a crew could use it from a phone on the same Wi-Fi.
+
+## What it is not
+
+Being honest about scope matters here. This is a **working prototype**, tested
+in-house with demo data and not with any agency. There is no login or roles, no
+offline queue, and no SMS alerting; the signing key is held by the server. And
+it is a **record-only** tool — it tells you a cover was opened and closed. It
+never opens, enters or handles a cover.
+
+## Links
+
+- **Code:** [github.com/manoj-1407/permit-to-open](https://github.com/manoj-1407/permit-to-open)

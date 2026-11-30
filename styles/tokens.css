@@ -1,17 +1,45 @@
 /* ---------------------------------------------------------------------------
  * Design tokens — single source of truth for colour, type, space and motion.
- * Light theme is "paper", dark theme is "ink" (see PORTFOLIO_SPEC.md §3.3).
+ *
+ * Palette: "Verdigris & Oxblood". A parchment ground, a deep wine accent and
+ * an oxidised-copper green as the second voice, warmed by brass. Deliberately
+ * a heritage, museum-label palette — jewelled rather than the cool violet or
+ * orange of a default theme.
  * ------------------------------------------------------------------------- */
 
 :root {
-  /* Paper (light) */
-  --bg: #f3efe6;
-  --surface: #eae5d9;
-  --ink: #15140f;
-  --muted: #6b665a;
-  --line: #d6d0c1;
-  --accent: #c2410c; /* burnt vermilion */
-  --accent-2: #1e4d4a; /* deep teal */
+  /* Light theme — pale parchment */
+  --bg: #f2efe4;
+  --bg-deep: #e7e3d4;
+  --surface: #fbf9f2;
+  --surface-2: #e4e0d0;
+  --ink: #17251f;
+  --ink-soft: #34463e;
+  --muted: #6b7a71;
+  --line: #d7d3c1;
+  --line-strong: #bfbaa3;
+  --accent: #7c2531; /* oxblood */
+  --accent-soft: #a95360;
+  --accent-2: #1d6b5c; /* verdigris */
+  --accent-2-soft: #5a9a8b;
+  --gold: #94741f; /* brass */
+
+  /* Glass / morph surfaces */
+  --glass-bg: color-mix(in oklab, var(--surface) 62%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--surface) 82%, transparent);
+  --glass-border: color-mix(in oklab, var(--ink) 10%, transparent);
+  --glass-highlight: color-mix(in oklab, #ffffff 60%, transparent);
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(23, 37, 31, 0.06), 0 2px 8px rgba(23, 37, 31, 0.05);
+  --shadow-2: 0 6px 18px rgba(23, 37, 31, 0.08), 0 2px 6px rgba(23, 37, 31, 0.05);
+  --shadow-3: 0 24px 60px -20px rgba(23, 37, 31, 0.3);
+
+  /* Geometry */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
 
   /* Spacing — 8px base */
   --space-1: 0.5rem;
@@ -24,43 +52,72 @@
   --space-8: 8rem;
 
   /* Layout */
-  --measure: 68ch;
-  --container: 76rem;
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --measure: 66ch;
+  --container: 78rem;
+  --gutter: clamp(1.15rem, 4vw, 3.5rem);
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 200ms;
-  --dur-base: 300ms;
-  --dur-slow: 500ms;
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 640ms;
 
   color-scheme: light;
 }
 
 .dark {
-  /* Ink (dark) */
-  --bg: #0e0d0a;
-  --surface: #171612;
-  --ink: #ece7da;
-  --muted: #9a9484;
-  --line: #2b2923;
-  --accent: #f0703a;
-  --accent-2: #5fb3a8;
+  /* Dark theme — deep pine with luminous wine and verdigris */
+  --bg: #0e1613;
+  --bg-deep: #09100e;
+  --surface: #16201c;
+  --surface-2: #1e2a25;
+  --ink: #ece7d9;
+  --ink-soft: #cbc7b7;
+  --muted: #8f9f96;
+  --line: #25312b;
+  --line-strong: #35423b;
+  --accent: #e08a94;
+  --accent-soft: #b96a75;
+  --accent-2: #56c3ac;
+  --accent-2-soft: #3f9b88;
+  --gold: #d9b563;
+
+  --glass-bg: color-mix(in oklab, var(--surface) 55%, transparent);
+  --glass-bg-strong: color-mix(in oklab, var(--surface) 78%, transparent);
+  --glass-border: color-mix(in oklab, var(--ink) 12%, transparent);
+  --glass-highlight: color-mix(in oklab, #ffffff 14%, transparent);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-3: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
 
   color-scheme: dark;
 }
 
-/* Fallback for users with JavaScript disabled: honour the OS preference when
- * the theme controller has not stamped an explicit class on <html>. */
+/* Fallback for users with JavaScript disabled. */
 @media (prefers-color-scheme: dark) {
   :root:not(.light):not(.dark) {
-    --bg: #0e0d0a;
-    --surface: #171612;
-    --ink: #ece7da;
-    --muted: #9a9484;
-    --line: #2b2923;
-    --accent: #f0703a;
-    --accent-2: #5fb3a8;
+    --bg: #0e1613;
+    --bg-deep: #09100e;
+    --surface: #16201c;
+    --surface-2: #1e2a25;
+    --ink: #ece7d9;
+    --ink-soft: #cbc7b7;
+    --muted: #8f9f96;
+    --line: #25312b;
+    --line-strong: #35423b;
+    --accent: #e08a94;
+    --accent-soft: #b96a75;
+    --accent-2: #56c3ac;
+    --accent-2-soft: #3f9b88;
+    --gold: #d9b563;
+
+    --glass-bg: color-mix(in oklab, var(--surface) 55%, transparent);
+    --glass-bg-strong: color-mix(in oklab, var(--surface) 78%, transparent);
+    --glass-border: color-mix(in oklab, var(--ink) 12%, transparent);
+    --glass-highlight: color-mix(in oklab, #ffffff 14%, transparent);
 
     color-scheme: dark;
   }

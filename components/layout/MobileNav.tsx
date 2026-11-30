@@ -18,7 +18,11 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
   return (
@@ -29,7 +33,7 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
         aria-controls="mobile-nav"
         aria-label={open ? "Close menu" : "Open menu"}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex size-11 items-center justify-center border border-transparent text-muted transition-colors hover:border-line hover:text-ink"
+        className="relative z-50 inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-2/70"
       >
         {open ? (
           <X aria-hidden className="size-5" strokeWidth={1.5} />
@@ -42,24 +46,33 @@ export function MobileNav({ items }: { items: readonly NavItem[] }) {
         id="mobile-nav"
         hidden={!open}
         className={cn(
-          "absolute inset-x-0 top-full border-b border-line bg-bg px-[var(--gutter)] py-4",
-          open ? "block" : "hidden",
+          "fixed inset-0 top-0 z-40 flex flex-col justify-center gap-1 px-[var(--gutter)]",
+          "transition-opacity duration-300",
+          open ? "block opacity-100" : "hidden opacity-0",
         )}
       >
+        <div aria-hidden className="absolute inset-0 -z-10 bg-bg/85 backdrop-blur-2xl" />
         <nav aria-label="Primary">
-          <ul className="flex flex-col">
-            {items.map((item) => (
-              <li key={item.href} className="border-b border-line last:border-0">
-                <Link
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  className="block py-3 text-lg"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
+          <ul className="flex flex-col gap-1">
+            {items.map((item, index) => {
+              const active = pathname === item.href;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "type-display block py-2 text-[clamp(2rem,10vw,3.5rem)] leading-tight transition-colors",
+                      active ? "text-accent" : "text-ink hover:text-accent",
+                    )}
+                  >
+                    <span className="type-label mr-3 align-super text-[0.6rem]">0{index + 1}</span>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       </div>

@@ -1,20 +1,23 @@
 # manoj-portfolio
 
-The personal site of **G. Manoj Kumar** — backend and distributed systems
-engineer. Built to convert visitors into contacts and to prove capability with
-verifiable evidence (merged pull requests, repositories, live apps, tests).
+The personal site of **G. Manoj Kumar** — a student at Geethanjali College of
+Engineering and Technology, and a curious builder who loves to explore. It is a
+place to showcase and share: the things I've built, the fixes I've sent
+upstream, and the ideas I'm playing with.
 
-> "Backend and distributed systems engineer. I build things that stay up."
-> 30 merged pull requests across 19 open-source repositories, including
+> "Curious guy. Loves to explore, take things apart, and see how they work."
+> 31 merged pull requests across 19 open-source repositories, including
 > Kubescape, FluxCD, Meshery, Zulip and nushell.
 
 ## Stack
 
 Next.js 16 (App Router, Turbopack) · React 19 · TypeScript (strict) · Tailwind
 CSS v4 with CSS-variable design tokens · MDX content with Zod validation ·
-PostgreSQL (Neon) + Drizzle · Resend · Upstash rate limiting · Playwright +
-axe-core · Vitest. Every dependency is justified in
+Playwright + axe-core · Vitest. Every dependency is justified in
 [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+There is no database, email service or API key anywhere in the build: every page
+is rendered from files at build time and shipped as static output.
 
 ## Quick start
 
@@ -23,23 +26,21 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-No secrets are required to run locally: with no email or database configured the
-contact form logs the submission and still returns `201`. To exercise the full
-path, copy `.env.example` to `.env.local` and fill in the values.
+Nothing to configure. Content lives in `content/**` and is validated during
+`npm run build`.
 
 ## Scripts
 
-| Command                                          | What it does                                       |
-| ------------------------------------------------ | -------------------------------------------------- |
-| `npm run dev`                                    | Development server                                 |
-| `npm run build`                                  | Production build (also validates all content)      |
-| `npm run start`                                  | Serve the production build                         |
-| `npm run lint`                                   | ESLint                                             |
-| `npm run typecheck`                              | `tsc --noEmit`                                     |
-| `npm run format` / `format:check`                | Prettier write / check                             |
-| `npm test`                                       | Vitest unit tests                                  |
-| `npm run test:e2e`                               | Playwright E2E + axe accessibility (needs a build) |
-| `npm run db:generate` / `db:migrate` / `db:push` | Drizzle migrations                                 |
+| Command                           | What it does                                       |
+| --------------------------------- | -------------------------------------------------- |
+| `npm run dev`                     | Development server                                 |
+| `npm run build`                   | Production build (also validates all content)      |
+| `npm run start`                   | Serve the production build                         |
+| `npm run lint`                    | ESLint                                             |
+| `npm run typecheck`               | `tsc --noEmit`                                     |
+| `npm run format` / `format:check` | Prettier write / check                             |
+| `npm test`                        | Vitest unit tests                                  |
+| `npm run test:e2e`                | Playwright E2E + axe accessibility (needs a build) |
 
 ## Content
 
@@ -53,13 +54,8 @@ content type is documented in [`docs/RUNBOOK.md`](docs/RUNBOOK.md#1-adding-conte
 - [`docs/SPEC.md`](docs/SPEC.md) — what the site is for, routes, acceptance criteria
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — how it is built
 - [`docs/DECISIONS.md`](docs/DECISIONS.md) — every dependency and design trade-off
-- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — add content, rotate secrets, roll back, restore DB
+- [`docs/RUNBOOK.md`](docs/RUNBOOK.md) — add content, roll back, troubleshoot
 - [`docs/TODOS.md`](docs/TODOS.md) — content still owed before handover
-
-## Environment
-
-See [`.env.example`](.env.example). Secrets belong in `.env.local` (git-ignored).
-`GET /api/health` reports application, database and rate-limit status.
 
 ## Testing and CI
 
@@ -72,10 +68,8 @@ alongside them. See
 
 ## Deploy
 
-Deploys to Vercel from `main`. Provision Neon, Resend and Upstash, set the
-environment variables, and run `npm run db:migrate` once against the production
-database. Full steps, including rollback and database restore, are in
-[`docs/RUNBOOK.md`](docs/RUNBOOK.md).
+Deploys to Vercel from `main`. The build is fully static and needs no secrets;
+set `NEXT_PUBLIC_SITE_URL` only if the site moves off `https://manojkumar.dev`.
 
 ---
 

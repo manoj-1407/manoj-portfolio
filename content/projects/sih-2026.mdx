@@ -1,0 +1,91 @@
+---
+title: Forensic Assurance Workstation
+summary: A secure data-erasure and file-recovery workstation for digital forensics — evidence in, verifiable results out. Built with Team Aikta for Smart India Hackathon 2026, Problem Statement 149.
+abstract: "Problem Statement 149 asked for an integrated secure data-erasure and advanced file-recovery tool for digital forensics. Instead of shipping two disconnected utilities, we built one assurance workbench: it takes evidence in through a tracked case, recovers deleted and fragmented artifacts, signs every result cryptographically, and lets a second party verify that result independently — while refusing to pretend it can do something it cannot."
+stack:
+  - Python
+  - FastAPI
+  - Docker
+  - pytest
+role: Team project — Team Aikta
+year: 2026
+status: in-progress
+featured: true
+order: 2
+links:
+  repo: https://github.com/manoj-1407/SIH-2026
+  live: https://sih26149.onrender.com
+metrics:
+  - label: Team
+    value: "6"
+  - label: Problem statement
+    value: "PS 149"
+---
+
+## Summary
+
+Problem Statement 149 asks for an integrated **secure data-erasure and advanced
+file-recovery** tool for digital forensics. Recovery and sanitisation are
+usually sold as separate tools, but a trustworthy investigation needs both in
+one place — and it needs to be honest about what it found. So the deliverable
+isn't "recover a file" or "wipe a disk"; it's a **forensic assurance
+workstation** where every action is tracked, every result is signed, and every
+claim is verifiable by someone who doesn't trust the operator.
+
+It was built with **Team Aikta** (Nitisha, Abhiram, Varsha, Rishitha, Sanjana
+and me) as our SIH 2026 entry, and it lives as the `sih26149/` subproject of a
+larger hackathon workspace repository.
+
+## The purpose
+
+The goal was a workflow a reviewer could stand behind:
+
+- **Forensic evidence intake and case tracking** — evidence enters through a
+  case, so scope and provenance are explicit rather than implied.
+- **Deleted and fragmented artifact recovery** — including raw-byte carving with
+  structural validation, so a "recovered file" is checked against the shape it
+  is supposed to have.
+- **Evidence hashing and canonicalisation** — results are reduced to a stable
+  form and hashed, so the same evidence produces the same digest.
+- **Cryptographic signing of results** — findings are signed, not just
+  reported.
+- **Independent verification** — a second party can check a signed result
+  without re-running the whole recovery.
+- **Scope-aware sanitisation** with controlled operator authorisation, and a
+  **fail-closed** default: if a capability isn't supported, the system refuses
+  rather than guessing.
+
+## What made it hard
+
+The recurring theme was **trust between people who don't trust each other**.
+A forensic result is only useful if someone else can stand behind it, which
+pushed three decisions all the way down into the design:
+
+- **Sign, don't just report.** If the tool only printed a JSON blob, "the
+  evidence is clean" is a claim. Signing the canonicalised result turns it into
+  something that can be falsified by anyone holding the public key.
+- **Fail closed.** Early on, an unsupported operation would quietly return an
+  empty result — which in forensics is worse than an error, because "nothing
+  found" and "couldn't look" look identical. We changed the default so that
+  unknown capability means refusal, and the UI has to say so out loud.
+- **Separate recovery from verification.** Verification re-derives the digest
+  from the signed artifact instead of trusting a database row, so tampering with
+  stored metadata can't silently change the story.
+
+We kept the Python service containerised (Docker and docker-compose for local
+orchestration), with unit, integration, corpus and adversarial tests wired
+through pytest, plus a judge-facing web interface over the same API the tests
+use.
+
+## Where it stands
+
+I'd rather be precise than impressive here: this is a **working prototype**,
+not a certified forensic product. The engineering direction is deliberately
+evidence-driven — clear about uncertainty and verifiable — because the fastest
+way to lose trust in this domain is to overclaim. The next steps are hardening
+the signing/authorisation model and widening the recovery corpus.
+
+## Links
+
+- **Code:** [github.com/manoj-1407/SIH-2026](https://github.com/manoj-1407/SIH-2026)
+- **Live demo:** [sih26149.onrender.com](https://sih26149.onrender.com)

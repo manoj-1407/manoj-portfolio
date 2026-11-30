@@ -4,8 +4,8 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { getOpenSource } from "@/lib/content/loader";
+import { Reveal } from "@/components/ui/Reveal";
 import { openSourceStats, highlightedEntryCount } from "@/content/open-source";
-import { getGithubStats } from "@/lib/github/stats";
 import { buildMetadata } from "@/lib/seo";
 import { site } from "@/content/site";
 
@@ -16,14 +16,13 @@ export const metadata: Metadata = buildMetadata({
   path: "/open-source",
 });
 
-export default async function OpenSourcePage() {
+export default function OpenSourcePage() {
   const projects = getOpenSource();
-  const stats = await getGithubStats();
 
   const figures = [
-    { value: stats.mergedPrs, label: "Merged pull requests" },
-    { value: stats.repositories, label: "Repositories" },
-    { value: stats.kubescapePrs, label: "Merged into Kubescape" },
+    { value: openSourceStats.mergedPrs, label: "Merged pull requests" },
+    { value: openSourceStats.repositories, label: "Repositories" },
+    { value: openSourceStats.kubescapePrs, label: "Merged into Kubescape" },
     { value: highlightedEntryCount, label: "Entries detailed below" },
   ];
 
@@ -32,13 +31,13 @@ export default async function OpenSourcePage() {
       <PageHeader
         label="Open source"
         title="A contribution ledger"
-        intro="Every entry below is a merged change in a repository I do not own. Where a pull-request number exists it is linked; the Kubescape set is described because the links are still being confirmed."
+        intro="Every entry below is a merged change in a repository I do not own. Reading other people's code, reproducing a bug, and landing a small, correct fix is the fastest way I know to learn how real systems are put together."
       />
 
-      <dl className="grid grid-cols-2 gap-8 border-y border-line py-8 lg:grid-cols-4">
+      <dl className="glass-card grid grid-cols-2 gap-8 rounded-2xl p-8 lg:grid-cols-4">
         {figures.map((figure) => (
           <div key={figure.label}>
-            <dd className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-none">
+            <dd className="font-[family-name:var(--font-display)] text-[clamp(2.5rem,1.6rem+3vw,4rem)] leading-none font-medium text-accent">
               {figure.value}
             </dd>
             <dt className="type-label mt-3">{figure.label}</dt>
@@ -47,9 +46,7 @@ export default async function OpenSourcePage() {
       </dl>
 
       <p className="type-mono mt-6 text-muted">
-        {stats.source === "github"
-          ? "Pull-request total verified against the GitHub API (refreshed daily)."
-          : "Counts from a manually verified contribution log."}{" "}
+        Counts from a verified contribution log.{" "}
         <a
           href={`https://github.com/${site.handle}`}
           target="_blank"
@@ -62,7 +59,7 @@ export default async function OpenSourcePage() {
 
       <div className="mt-[var(--space-5)]">
         {projects.map((project) => (
-          <section key={project.name} className="border-t border-line py-[var(--space-5)]">
+          <Reveal as="section" key={project.name} className="border-t border-line py-[var(--space-5)]">
             <header className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 className="type-h3">{project.name}</h2>
               <div className="flex items-center gap-3">
@@ -107,7 +104,7 @@ export default async function OpenSourcePage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Reveal>
         ))}
       </div>
 

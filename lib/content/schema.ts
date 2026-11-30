@@ -8,7 +8,6 @@ import { isSafeContentHref } from "@/lib/content/links";
  */
 
 export const projectStatus = z.enum(["live", "built", "in-progress", "archived", "private"]);
-export const projectCategory = z.enum(["Backend", "Distributed", "Tooling", "Full-stack"]);
 export const webUrlSchema = z
   .url()
   .refine((value) => /^https?:\/\//i.test(value), "URL must use HTTP or HTTPS.");
@@ -23,7 +22,6 @@ export const projectFrontmatterSchema = z.object({
   role: z.string().min(2),
   year: z.number().int().min(2000).max(2100),
   status: projectStatus,
-  category: z.array(projectCategory).min(1),
   featured: z.boolean().default(false),
   /** Ordering for the work index; lower sorts first. */
   order: z.number().int().default(100),
@@ -62,7 +60,7 @@ export const timelineEntrySchema = z.object({
   year: z.string().min(4),
   /** Optional month label, e.g. "Mar". Dates only where supplied (§12.2). */
   month: z.string().optional(),
-  kind: z.enum(["education", "open-source", "project", "award"]),
+  kind: z.enum(["education", "open-source", "project", "award", "moment"]),
   title: z.string().min(2),
   description: z.string().min(4),
   href: z.string().refine(isSafeContentHref, "Use a safe link target.").optional(),

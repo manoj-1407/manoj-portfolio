@@ -4,14 +4,13 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Section } from "@/components/ui/Section";
 import { Timeline } from "@/components/about/Timeline";
 import { IconLink } from "@/components/ui/IconLink";
-import { Badge } from "@/components/ui/Badge";
 import { links, site } from "@/content/site";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildMetadata({
   title: "About",
   description:
-    "G. Manoj Kumar is a backend and distributed systems engineer working in Go, Java and Python, with 30 merged pull requests across 19 open-source repositories.",
+    "G. Manoj Kumar — a curious computer science student at Geethanjali College of Engineering and Technology. I learn by building things from scratch and sending small, careful fixes upstream.",
   path: "/about",
 });
 
@@ -20,32 +19,36 @@ export default function AboutPage() {
     <Container>
       <PageHeader
         label="About"
-        title="I build backend systems and fix the ones that break."
-        intro="Most of my work happens where correctness matters: storage engines, consensus, event pipelines and the ordinary code that has to keep running after everyone has gone home."
+        title="A curious student, building things and exploring."
+        intro="I'm a computer-science undergraduate who loves taking things apart, understanding how they work, and putting them back together — usually with a few extra features."
       />
 
       <Section label="The short version">
         <div className="grid gap-10 md:grid-cols-2">
           <div className="prose-editorial">
             <p>
-              I am a computer-science undergraduate at Geethanjali College of Engineering and Technology, and
-              I spend most of my time building things that are meant to survive failure: an LSM-tree storage
-              engine with a Raft layer, a saga orchestrator that claims work without blocking, and services
-              that move data between queues, caches and databases without losing it.
+              I&apos;m <strong>G. Manoj Kumar</strong>, a Computer Science undergraduate at{" "}
+              <strong>Geethanjali College of Engineering and Technology</strong>. I&apos;m endlessly curious —
+              about how databases store data, how consensus algorithms keep nodes in agreement, how exchanges
+              match orders in microseconds, and how a single line of code can change the behaviour of a system
+              at scale.
             </p>
             <p>
-              The other half of my time goes upstream. {site.proof} Reading other people&rsquo;s code,
-              reproducing a bug, and landing a small, correct fix is the fastest way I know to learn how real
-              systems are put together.
+              I build things from scratch to learn the mechanisms, not just the APIs: a distributed KV store
+              with an LSM-tree engine and Raft consensus, a saga orchestrator that rolls back multi-step
+              workflows, a real-time order book engine, an AI-agent recovery runtime, and more.
+            </p>
+            <p>
+              The other half of my time goes upstream. I contribute to open-source projects like Kubescape,
+              FluxCD, Meshery, Zulip, go-git, ripgrep and nushell. {site.proof}
+            </p>
+            <p>
+              I&apos;m still finding my path — exploring distributed systems, machine learning, security, and
+              whatever else catches my eye. If you&apos;re building something interesting, I&apos;d love to
+              hear about it.
             </p>
           </div>
           <div>
-            {site.availability.available && (
-              <div className="mb-6">
-                <Badge tone="live">{site.availability.label}</Badge>
-                <p className="measure mt-3 text-sm text-muted">{site.availability.detail}</p>
-              </div>
-            )}
             <p className="type-label mb-3">Elsewhere</p>
             <ul className="flex flex-col gap-3">
               {links.map((link) => (
@@ -58,7 +61,7 @@ export default function AboutPage() {
         </div>
       </Section>
 
-      <Section label="Timeline" title="Education and open source">
+      <Section label="Timeline" title="Education, open source and a few detours">
         <Timeline />
       </Section>
     </Container>

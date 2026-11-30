@@ -1,0 +1,61 @@
+---
+title: Live Order Book Engine
+summary: A real-time financial exchange matching engine with a dual-heap order book, price-time priority, OFI analytics and WebSocket streaming.
+abstract: "The Live Order Book Engine is a from-scratch implementation of the core mechanism behind every major exchange: matching buy and sell orders by price-time priority. It uses a dual-heap structure for O(1) best-bid/best-ask, computes Order Flow Imbalance as a real microstructure signal, and streams depth snapshots over WebSockets to a live UI."
+stack:
+  - Python
+  - FastAPI
+  - WebSocket
+  - PostgreSQL
+role: Solo project
+year: 2025
+status: built
+featured: false
+order: 6
+links:
+  repo: https://github.com/manoj-1407/live-order-book-engine
+---
+
+## Summary
+
+This project rebuilds the heart of a stock exchange: the order book. Buyers
+and sellers submit orders, the engine matches them by price-time priority,
+and trades stream to a live UI. It is the same mechanism behind Zerodha,
+NSE, and every major exchange — implemented from scratch to understand how
+it actually works.
+
+## Problem
+
+Exchange matching looks simple in a textbook: maintain a list of bids and
+asks, match when prices cross. But real exchanges process millions of
+orders per second, and every data structure choice matters. A naive
+approach scanning the book on every order is far too slow.
+
+## What I built
+
+- **Dual-heap order book** — a max-heap for bids gives O(1) best buyer, a
+  min-heap for asks gives O(1) best seller, with O(log n) insert.
+- **Lazy deletion** for cancellations — instead of restructuring the heap
+  on every cancel, mark entries deleted and skip them at the top, avoiding
+  O(n) heap restructuring.
+- **Price-time priority** — same-price orders match by submission time,
+  enforced via `(price, timestamp)` heap entry ordering.
+- **Order Flow Imbalance (OFI)** — every depth snapshot includes OFI in
+  [-1, +1], quantifying buy vs. sell pressure. This is a real market
+  microstructure signal used in HFT research, not a tutorial addition.
+- **Sweep cost** — the average execution price for a 100-share market buy,
+  computed from current ask depth, showing what liquidity actually costs to
+  cross.
+- **WebSocket streaming** of live depth snapshots to a React UI.
+
+## Challenges
+
+The dual-heap approach is elegant but cancellation is awkward — heaps do
+not support efficient arbitrary deletion. I solved this with lazy deletion
+and a tombstone map, which keeps inserts and matches fast while amortising
+the cleanup cost. Getting the priority ordering exactly right (price first,
+then timestamp) required careful tuple construction in the heap entries.
+
+## Links
+
+- [Repository](https://github.com/manoj-1407/live-order-book-engine)

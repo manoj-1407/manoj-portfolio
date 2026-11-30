@@ -4,26 +4,25 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 import { getPosts } from "@/lib/content/loader";
+import { Reveal } from "@/components/ui/Reveal";
 import { buildMetadata } from "@/lib/seo";
 import { formatDate } from "@/lib/utils/format";
-import { site } from "@/content/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Writing",
-  description:
-    "Notes, posts, research and hypotheses on backend engineering, distributed systems and open-source work.",
-  path: "/writing",
+  title: "Thoughts",
+  description: "Notes, posts, research and hypotheses — things I'm thinking about and experimenting with.",
+  path: "/thoughts",
 });
 
-export default function WritingPage() {
+export default function ThoughtsPage() {
   const posts = getPosts();
 
   return (
     <Container>
       <PageHeader
-        label="Writing"
-        title="Notes and research"
-        intro="Short notes, longer posts, research write-ups and hypotheses I am still testing. Everything here is published from a git-tracked Markdown file."
+        label="Thoughts"
+        title="Notes, ideas & experiments"
+        intro="Short notes, longer posts, research write-ups and hypotheses I'm still testing. Everything here is published from a git-tracked Markdown file."
       />
 
       {posts.length === 0 ? (
@@ -31,8 +30,8 @@ export default function WritingPage() {
       ) : (
         <ul className="border-b border-line">
           {posts.map((post) => (
-            <li key={post.slug} className="border-t border-line">
-              <Link href={`/writing/${post.slug}`} className="group block py-7">
+            <Reveal as="li" key={post.slug} className="border-t border-line">
+              <Link href={`/thoughts/${post.slug}`} data-cursor="Read" className="group block py-7">
                 <div className="flex flex-wrap items-baseline justify-between gap-3">
                   <h2 className="type-h3 transition-colors group-hover:text-accent">
                     {post.frontmatter.title}
@@ -52,7 +51,7 @@ export default function WritingPage() {
                   ))}
                 </div>
               </Link>
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}
@@ -61,8 +60,7 @@ export default function WritingPage() {
         Subscribe via{" "}
         <a href="/rss.xml" className="text-ink transition-colors hover:text-accent">
           RSS
-        </a>{" "}
-        · {site.name}
+        </a>
       </p>
     </Container>
   );

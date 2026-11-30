@@ -1,0 +1,75 @@
+---
+title: AgentGuard
+summary: A verified-recovery runtime for AI agents that run payments, orders and refunds — the AI decides what to do; deterministic code decides what is safe.
+abstract: AgentGuard wraps AI agent actions in a deterministic recovery layer. Every action is logged, deduplicated by request ID, and compensated on failure. A separate recovery worker process can be killed mid-workflow and restarted, and it will resume exactly where it left off — proving durability beyond a single process lifetime.
+stack:
+  - Node.js
+  - TypeScript
+  - PostgreSQL
+  - HTTP
+role: Solo project
+year: 2026
+status: in-progress
+featured: false
+order: 5
+links:
+  repo: https://github.com/manoj-1407/agentguard
+metrics:
+  - label: Tests
+    value: "40"
+  - label: Benchmark scenarios
+    value: "11"
+---
+
+## Summary
+
+AgentGuard is a runtime that puts a safety net under AI agents that perform
+real-world actions — placing orders, charging payments, issuing refunds. The
+agent can decide *what* to do, but a deterministic, verifiable layer decides
+*whether it is safe* and *what happens if it fails*. The goal is to make
+agent-driven workflows recoverable even when the process running them dies.
+
+## Problem
+
+LLM agents are great at deciding what to do next, but they are terrible at
+the boring parts of reliability: not charging a customer twice, not losing a
+workflow when the server restarts, not leaving a system in a half-applied
+state. If an agent charges a payment and then crashes before booking the
+shipment, who refunds the money?
+
+## What I built
+
+- **Request deduplication** — one order per request ID, enforced by a
+  PostgreSQL unique constraint (`ag_requests`). A repeated or concurrent
+  `place_order` call returns the first result even if its arguments differ.
+  If the first caller died mid-way, the next call resumes the same workflow.
+- **Hash-chained event log** — every state transition is persisted and
+  chained to the previous one, so the audit trail cannot be silently
+  rewritten.
+- **Per-workflow leases with fencing** — only one worker can advance a given
+  workflow at a time, and a stale worker cannot commit after its lease has
+  expired.
+- **Kill-and-restart recovery worker** — the recovery worker runs as a
+  separate OS process. The test suite actually kills it (exit 99) after a
+  charge and during compensation, then restarts it and verifies the workflow
+  resumes correctly.
+
+## Challenges
+
+The hardest part was making "recovery" mean something real, not just a
+theoretical property. It is easy to write code that recovers from a
+*simulated* failure; it is much harder to prove it recovers from a process
+that was actually `SIGKILL`ed. I had to design the state machine so that
+every action is idempotent and every transition is durably logged *before*
+it is applied, so a restart can always reconstruct the exact state.
+
+## Results
+
+- 40 tests passing across recovery/lease/audit, agent, and console suites.
+- 11 benchmark scenarios run across 3 configurations and 100 seeds over HTTP.
+- Real PostgreSQL 16, real OS-level process kill-and-restart in the test
+  suite — no mocked recovery.
+
+## Links
+
+- [Repository](https://github.com/manoj-1407/agentguard)

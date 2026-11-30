@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils/cn";
 import type { ProjectFrontmatter } from "@/lib/content/schema";
 
@@ -12,7 +11,7 @@ const STATUS_LABEL: Record<ProjectFrontmatter["status"], string> = {
   private: "Private",
 };
 
-/** A large editorial row used on the home page and the work index (§3.10). */
+/** A large editorial row used on the home page and the work index. */
 export function ProjectRow({
   index,
   slug,
@@ -28,10 +27,12 @@ export function ProjectRow({
     <Link
       href={`/work/${slug}`}
       data-cursor="View"
-      className="group grid grid-cols-1 gap-4 border-t border-line py-8 transition-colors hover:bg-surface/60 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-8 md:py-10"
+      className="group relative grid grid-cols-1 gap-4 border-t border-line py-8 transition-colors hover:bg-surface/60 md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-8 md:py-10"
     >
       {index !== undefined && (
-        <span className="type-mono text-muted">{String(index + 1).padStart(2, "0")}</span>
+        <span className="type-mono text-muted transition-colors group-hover:text-accent">
+          {String(index + 1).padStart(2, "0")}
+        </span>
       )}
 
       <div>
@@ -43,11 +44,9 @@ export function ProjectRow({
             strokeWidth={1.5}
           />
         </h3>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {project.category.map((category) => (
-            <Badge key={category}>{category}</Badge>
-          ))}
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           {showYear && <span className="type-mono text-muted">{project.year}</span>}
+          <span aria-hidden className="size-1 rounded-full bg-line-strong" />
           <span
             className={cn("type-mono", project.status === "in-progress" ? "text-accent" : "text-accent-2")}
           >

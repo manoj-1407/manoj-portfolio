@@ -10,24 +10,30 @@ import type { NextConfig } from "next";
  * bootstrap from a same-origin file rather than an inline `<script>`. See
  * docs/DECISIONS.md ("CSP without nonce") for the trade-off.
  */
+const isDev = process.env.NODE_ENV !== "production";
+
 const csp = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  // React dev mode reconstructs call stacks with eval(); production never does.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  // Same-origin framing only — lets the résumé page embed its own PDF while
+  // still blocking third-party framing.
+  "frame-ancestors 'self'",
   "base-uri 'self'",
-  "object-src 'none'",
+  // The résumé page previews /G_Manoj_resume.pdf with <object>; allow same-origin.
+  "object-src 'self'",
 ].join("; ");
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   {
     key: "Strict-Transport-Security",

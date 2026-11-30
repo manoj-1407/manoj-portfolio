@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** Small mono metadata chip. Hairline outline, never a filled pill (§3.2). */
+/** Small mono metadata chip. Rounded "clay" pill, warm and tactile. */
 export function Badge({
   children,
   className,
@@ -12,15 +12,15 @@ export function Badge({
   tone?: "default" | "accent" | "live";
 }) {
   const tones = {
-    default: "border-line text-muted",
-    accent: "border-accent/60 text-accent",
-    live: "border-accent-2/60 text-accent-2",
+    default: "text-muted",
+    accent: "text-accent",
+    live: "text-accent-2",
   } as const;
 
   return (
     <span
       className={cn(
-        "type-mono inline-flex items-center gap-1.5 border px-2 py-1 leading-none",
+        "clay-chip type-mono inline-flex items-center gap-1.5 px-2.5 py-1 leading-none",
         tones[tone],
         className,
       )}

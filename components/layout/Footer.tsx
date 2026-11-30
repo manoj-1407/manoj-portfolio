@@ -1,21 +1,26 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
-import { Badge } from "@/components/ui/Badge";
 import { IconLink } from "@/components/ui/IconLink";
-import { isPlaceholder, links, nav, site } from "@/content/site";
+import { links, nav, site } from "@/content/site";
 
-/** Global footer (§2): navigation, direct links, availability, colophon. */
+/** Global footer: a warm closing note, navigation, and a short colophon. */
 export function Footer() {
-  const year = 2026;
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="no-print mt-auto border-t border-line py-[var(--space-5)]">
+    <footer className="no-print mt-auto border-t border-line py-[var(--space-6)]">
       <Container>
-        <div className="grid gap-8 md:grid-cols-[1.2fr_1fr_1fr]">
+        <p className="type-display max-w-[22ch] text-[clamp(2rem,6vw,4rem)] leading-[0.95]">
+          Still <span className="italic-accent">curious</span>. Still
+          <br />
+          exploring.
+        </p>
+
+        <div className="mt-[var(--space-5)] grid gap-10 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>
-            <p className="type-label mb-3">Contact</p>
-            <p className="measure text-sm text-muted">{site.responseTime}</p>
-            <ul className="mt-4 flex flex-col gap-2">
+            <p className="font-[family-name:var(--font-display)] text-2xl font-medium">{site.name}</p>
+            <p className="measure mt-3 text-sm text-muted">{site.positioning}</p>
+            <ul className="mt-5 flex flex-col gap-2">
               {links.map((link) => (
                 <li key={link.label}>
                   <IconLink link={link} />
@@ -25,11 +30,11 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="type-label mb-3">Pages</p>
+            <p className="type-label mb-3">Explore</p>
             <ul className="flex flex-col gap-2 text-sm">
               {nav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-muted transition-colors hover:text-ink">
+                  <Link href={item.href} className="text-muted transition-colors hover:text-accent">
                     {item.label}
                   </Link>
                 </li>
@@ -38,16 +43,13 @@ export function Footer() {
           </div>
 
           <div>
-            <p className="type-label mb-3">Status</p>
-            {site.availability.available && !isPlaceholder(site.availability.label) ? (
-              <Badge tone="live">{site.availability.label}</Badge>
-            ) : (
-              <Badge>Not taking new work</Badge>
-            )}
+            <p className="type-label mb-3">Say hello</p>
+            <p className="text-sm text-ink">{site.availability.label}</p>
+            <p className="measure mt-2 text-sm text-muted">{site.availability.detail}</p>
             <p className="type-mono mt-6 text-muted">
               © {year} {site.name}
             </p>
-            <p className="type-mono mt-1 text-muted">Built with Next.js. No trackers, no cookie banner.</p>
+            <p className="type-mono mt-1 text-muted">Built with Next.js. No trackers.</p>
           </div>
         </div>
       </Container>

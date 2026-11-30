@@ -1,0 +1,57 @@
+---
+title: BMS Wellnest
+summary: An eleven-page Next.js marketing site for a wellness brand, built around a Body–Mind–Soul story and a fully data-driven content model.
+abstract: BMS Wellnest is a production marketing site for a wellness brand. The interesting part wasn't the visuals — it was making the whole site data-driven so every page reads from a single content layer, keeping theme handling out of the render path to avoid hydration flashes, and making shared components safe against placeholder links.
+stack:
+  - Next.js 16
+  - React 19
+  - TypeScript
+  - Tailwind CSS
+role: Solo project
+year: 2026
+status: live
+featured: false
+order: 12
+links:
+  repo: https://github.com/manoj-1407/bms
+  live: https://bms-eight-chi.vercel.app
+---
+
+## Purpose
+
+A brand needs a site that tells a story, not a pile of pages. BMS Wellnest is a
+marketing site built around a single idea — **Body, Mind and Soul** — carried
+across eleven routes: home, about, programs, founder, results, testimonials,
+locations, team, gallery, FAQ and contact.
+
+It's the kind of project where "it works" isn't enough: the content has to be
+easy to change without touching a component, navigation has to be
+bullet-proof, and it has to look right on a phone in a lobby.
+
+## What made it interesting
+
+Three small decisions did most of the work:
+
+- **Everything is data-driven.** Page content lives in `src/data` and is
+  rendered by section components, so a copy or program change is an edit to one
+  file — not a hunt through JSX. The site stays consistent because the content
+  layer is the single source of truth.
+- **Theme before hydration.** Theme handling is client-side and reads the
+  existing DOM theme before React hydrates, which kills the classic flash of
+  the wrong theme on first paint.
+- **Shared navigation that can't break.** Internal links go through
+  `next/link` with href validation, and the shared `Button` guards placeholder
+  or non-routed values — so a half-finished CTA renders harmlessly instead of
+  linking to a 404.
+
+## How it was verified
+
+It's a real site, so the checks were the boring, correct ones: `npm run lint`,
+`npx tsc --noEmit` and `npm run build`, followed by a smoke test across the
+core routes to confirm rendering and navigation were healthy. It deploys on
+Vercel.
+
+## Links
+
+- **Live site:** [bms-eight-chi.vercel.app](https://bms-eight-chi.vercel.app)
+- **Code:** [github.com/manoj-1407/bms](https://github.com/manoj-1407/bms)
