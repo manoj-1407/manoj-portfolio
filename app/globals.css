@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* Expose the design tokens to Tailwind so utilities such as `bg-bg`,
+ * `text-ink`, `border-line`, `text-accent` and the font families exist. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+    line-height: 1.6;
+    font-feature-settings: "ss01", "cv05";
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display), Georgia, serif;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer components {
+  /* Fluid editorial type scale */
+  .type-display {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2.5rem, 1.5rem + 5vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .type-h2 {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+    line-height: 1.05;
+  }
+
+  .type-h3 {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.875rem);
+    line-height: 1.1;
+  }
+
+  .type-label {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .type-mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+  }
+
+  .measure {
+    max-width: var(--measure);
+  }
+
+  .hairline {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Editorial prose for MDX and long-form text */
+  .prose-editorial {
+    max-width: var(--measure);
+    line-height: 1.7;
+  }
+
+  .prose-editorial > * + * {
+    margin-top: 1.15em;
+  }
+
+  .prose-editorial h2 {
+    margin-top: 2.2em;
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  }
+
+  .prose-editorial h3 {
+    margin-top: 1.8em;
+    font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  }
+
+  .prose-editorial a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .prose-editorial ul,
+  .prose-editorial ol {
+    padding-left: 1.25rem;
+  }
+
+  .prose-editorial ul {
+    list-style: none;
+  }
+
+  .prose-editorial ul > li::before {
+    content: "—";
+    color: var(--muted);
+    display: inline-block;
+    width: 1.25rem;
+    margin-left: -1.25rem;
+  }
+
+  .prose-editorial ol {
+    list-style: decimal;
+  }
+
+  .prose-editorial blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: 1rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .prose-editorial code {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 0.85em;
+    background: var(--surface);
+    padding: 0.15em 0.35em;
+    border-radius: 2px;
+  }
+
+  .prose-editorial pre {
+    background: var(--surface) !important;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .prose-editorial pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+}
+
+/* Scroll-reveal primitive (see §3.8). JS adds the class; CSS animates. */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    transform var(--dur-slow) var(--ease-out);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Hide the native cursor only when the custom cursor is active and the device
+ * has a fine pointer (§3.9). */
+body[data-custom-cursor="true"],
+body[data-custom-cursor="true"] a,
+body[data-custom-cursor="true"] button {
+  cursor: none;
+}
+
+body[data-custom-cursor="true"] input,
+body[data-custom-cursor="true"] textarea,
+body[data-custom-cursor="true"] select {
+  cursor: auto;
+}
+
+@keyframes marquee-pulse {
+  0% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.6);
+  }
+  100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

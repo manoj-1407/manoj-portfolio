@@ -1,0 +1,91 @@
+---
+title: Atlas
+summary: A distributed saga orchestrator that coordinates multi-step transactions across services without holding locks for the whole workflow.
+abstract: Atlas runs long-lived, multi-service transactions as sagas. Each step is a local transaction with a compensating action; the orchestrator persists saga state in PostgreSQL and claims work with `SELECT … FOR UPDATE SKIP LOCKED` so that many workers can advance independent sagas without blocking each other.
+stack:
+  - PostgreSQL
+  - Saga pattern
+  - Distributed transactions
+role: Solo project
+year: 2025
+status: built
+category:
+  - Distributed
+  - Backend
+featured: true
+order: 2
+links: {}
+metrics:
+  - label: Tests
+    value: "36"
+---
+
+## Summary
+
+Atlas coordinates work that spans several services and cannot be wrapped in a
+single database transaction. It models each workflow as a saga: a sequence of
+steps, each with a forward action and a compensating action that runs if a later
+step fails.
+
+## Problem
+
+Across services there is no global transaction. Holding a lock for the whole
+workflow couples availability to the slowest participant and invites deadlock.
+The alternative — fire-and-forget steps — gives up the ability to unwind
+consistently when a step fails halfway.
+
+## Constraints
+
+- Workflows can run for longer than any request timeout, so progress must be
+  persisted between steps.
+- Multiple orchestrator workers must advance different sagas concurrently
+  without stepping on each other.
+- Compensation must be possible even after an orchestrator restart.
+
+## Architecture
+
+```
+   ┌──────────────┐        ┌──────────────────────────────┐
+   │  API / start │───────▶│  saga definition + state      │
+   └──────────────┘        │  persisted in PostgreSQL      │
+                           └──────────────┬───────────────┘
+                                          │ claim next step
+                    ┌─────────────────────┼─────────────────────┐
+                    ▼                     ▼                     ▼
+              worker A               worker B              worker C
+        FOR UPDATE SKIP LOCKED   (rows are locked per-worker, not globally)
+                    │                     │                     │
+                    ▼                     ▼                     ▼
+              step action ──▶ on failure ──▶ compensating action
+```
+
+## Key decisions and trade-offs
+
+**Sagas over distributed locks.** Choosing compensation over a global lock
+means the system must be able to undo partial progress. That is more code, but
+it keeps availability independent of the slowest participant.
+
+**`FOR UPDATE SKIP LOCKED` for work claiming.** Instead of a separate queue,
+saga state rows double as the work queue. Workers lock only the row they claim,
+and skip rows already held by another worker. This removes a component and the
+dual-write problem that comes with an external queue, at the cost of putting
+claim traffic on the same database as state.
+
+**Persisted state as the source of truth.** Every transition is written before
+it is acted on, so a crashed worker loses no saga — only the chance to run the
+step it had claimed.
+
+## Testing
+
+The suite contains **36 tests**: the saga state machine, compensation ordering,
+idempotency of step execution, and concurrent claiming behaviour under multiple
+workers.
+
+## Results
+
+Verifiable so far: 36 tests covering orchestration, compensation and concurrent
+claiming. No throughput claims are made.
+
+## Links
+
+Repository link pending — see `TODO(manoj)` in `docs/TODOS.md`.

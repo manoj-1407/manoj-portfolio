@@ -1,0 +1,86 @@
+---
+title: JPM Quoter Service
+summary: A Spring Boot quoting service that streams price updates through Kafka, caches hot reads in Redis, and runs on k3s.
+abstract: JPM Quoter Service is a backend service that produces and consumes quote updates over Kafka, serves low-latency reads from Redis, and is packaged to run on a single-node k3s cluster. It is an exercise in event-driven backends and their operational bits.
+stack:
+  - Spring Boot
+  - Kafka
+  - Redis
+  - k3s
+  - Java
+role: Solo project
+year: 2025
+status: built
+category:
+  - Backend
+featured: true
+order: 3
+links: {}
+metrics:
+  - label: Tests
+    value: "35"
+---
+
+## Summary
+
+A quoting service: quotes arrive as Kafka events, are materialised into a Redis
+cache for fast reads, and the service is deployed as a container on k3s.
+
+## Problem
+
+Quote reads and quote updates have very different shapes. Reads need to be fast
+and cheap; updates arrive as a continuous stream. Serving both from one
+synchronous path — a request that writes and reads the database — couples read
+latency to write volume.
+
+## Constraints
+
+- Updates are an event stream, not request/response.
+- Reads must not block on the write path.
+- The deployment target is a lightweight Kubernetes distribution, so the
+  service has to be a well-behaved container with health checks and config, not
+  a machine with a shell history.
+
+## Architecture
+
+```
+  producers ──▶ ┌─────────┐  consume  ┌────────────────────┐
+                │  Kafka  │──────────▶│  Quoter service     │
+                └─────────┘  topics   │  (Spring Boot)      │
+                                     │                     │
+   readers  ─────────read────────────▶│  Redis cache ◀─ write-back
+                                     └────────────────────┘
+                                              │ container
+                                              ▼
+                                     ┌────────────────────┐
+                                     │   k3s cluster       │
+                                     │  Deployment / Svc    │
+                                     └────────────────────┘
+```
+
+## Key decisions and trade-offs
+
+**Kafka as the update spine.** Events decouple producers from the service and
+let the read model be rebuilt. The cost is eventual consistency between the
+stream and the cache, which the read path has to tolerate.
+
+**Redis as the read model.** Moving hot reads off the source of truth keeps the
+read path constant-time. It introduces an invalidation problem, handled by
+treating the stream as the only writer of the cache.
+
+**k3s for portability.** A single-node distribution keeps local development
+close to the deployment shape without a heavyweight cluster.
+
+## Testing
+
+The suite contains **35 tests** across the service: event handling, cache
+read/write behaviour and controller-level tests for the HTTP surface.
+
+## Results
+
+Verifiable so far: 35 tests. No production traffic or latency figures are
+claimed.
+
+## Links
+
+Repository link pending — see `TODO(manoj)` in `docs/TODOS.md`.

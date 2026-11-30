@@ -1,0 +1,106 @@
+---
+title: Helios
+summary: An LSM-tree storage engine in Java with a Raft-replicated layer in Go, built to see how durable replication behaves when nodes actually fail.
+abstract: Helios is a from-scratch storage engine. The write path is a log-structured merge tree in Java; durability and availability come from a Raft implementation in Go that replicates the write-ahead log across a cluster. It exists to make failure handling concrete rather than theoretical.
+stack:
+  - Java
+  - Go
+  - Raft
+  - LSM-tree
+role: Solo project
+year: 2026
+status: in-progress
+category:
+  - Distributed
+  - Backend
+featured: true
+order: 1
+links: {}
+metrics:
+  - label: Tests
+    value: "22"
+---
+
+## Summary
+
+Helios is two systems joined at one seam: a single-node storage engine that turns
+random writes into sequential ones, and a consensus layer that keeps several
+copies of it in agreement. The engine is an LSM-tree written in Java. The
+replication layer is Raft, written in Go, which streams the write-ahead log to
+followers and elects a new leader when the current one stops responding.
+
+## Problem
+
+Storage engines fail in ways that are easy to paper over and hard to reason
+about: a node dies mid-write, a network partitions, two nodes both believe they
+are the leader. Writing the engine and the consensus layer by hand forces each
+of these cases to be handled explicitly instead of delegated to a managed
+service.
+
+## Constraints
+
+- Correctness first: a committed write must survive a leader crash.
+- No external consensus or storage libraries — the point is to implement the
+  mechanisms, not configure them.
+- The two halves are written in different languages, so the boundary between
+  "log entry" and "consensus record" has to be a clean, serialisable contract.
+
+## Architecture
+
+```
+        client writes
+              │
+              ▼
+   ┌────────────────────┐        ┌───────────────────────────┐
+   │  Java LSM engine   │        │      Go Raft node          │
+   │  memtable ─▶ SST   │◀──────▶│  log → follower replication│
+   │  WAL append        │  WAL   │  election, commit index    │
+   └────────────────────┘ entries └───────────────────────────┘
+              │                              ▲
+              ▼                              │ AppendEntries / RequestVote
+        on-disk SSTs                    ┌────┴────┬─────────┐
+        + WAL segments                  │ node 2  │ node 3  │ ...
+                                        └─────────┴─────────┘
+```
+
+The write-ahead log is the shared artefact. The LSM engine treats it as its
+durability boundary; Raft treats it as the replication log. Each committed
+entry is durably appended before it is acknowledged.
+
+## Key decisions and trade-offs
+
+**Separate languages, single contract.** Java for the engine and Go for Raft
+means two runtimes and a serialisation boundary. The trade-off is real
+operational complexity, accepted because it keeps the storage code and the
+consensus code independently testable.
+
+**A log the consensus layer can own.** Rather than have Raft peer inside the
+memtable, the design keeps consolidation behind the log. That constrains how
+the engine may buffer writes, but in exchange the replication layer never has to
+understand SST structure.
+
+**Explicit failure paths.** Leader failure, follower lag and restarts are
+treated as normal states, not exceptions. The re-election path is exercised in
+tests rather than assumed.
+
+## Testing
+
+The suite currently contains **22 tests**, covering the LSM write and read path
+and the Raft state machine — including leader election and log replication under
+an injected leader failure.
+
+```
+java -jar helios-engine/build/libs/engine.jar   # engine + WAL
+go test ./raft/...                              # consensus state machine
+```
+
+## Results
+
+Verifiable so far: 22 tests passing across the engine and the Raft state
+machine. No latency or throughput figures are published, because none have been
+measured on a representative workload.
+
+## Links
+
+Repository and any live demo links are pending — see `TODO(manoj)` in
+`docs/TODOS.md`.

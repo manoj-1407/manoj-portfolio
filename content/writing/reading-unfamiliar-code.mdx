@@ -1,0 +1,47 @@
+---
+title: What 30 upstream pull requests teach about reading unfamiliar code
+date: 2026-04-11
+type: post
+status: published
+tags:
+  - open-source
+  - craft
+summary: Merging 30 pull requests across 19 repositories is mostly a practice in reading code you did not write. Notes on the habits that made the difference.
+---
+
+Of the work behind 30 merged pull requests across 19 repositories, very little
+was writing new code. Most of it was reading code someone else designed, and
+finding the one place where reality and the code disagreed.
+
+## Read the tests first
+
+Tests encode what the authors believed the code should do. When a test and a
+comment conflict, the test usually wins. When neither covers your bug, that
+absence is itself information: you have found a case the original authors had no
+reason to imagine.
+
+## Reproduce before you reason
+
+A failing reproduction is worth more than a paragraph of theory. In several
+fixes the reproduction was two lines of shell; the explanation took far longer
+to write than to verify.
+
+## Small diffs get merged
+
+A pull request that changes one behaviour and says why is reviewable in minutes.
+One that refactors surroundings arrives with arguments about style. The smaller
+the diff, the faster it lands — and the easier it is to revert if it was wrong.
+
+## The bugs are in the boundaries
+
+Nearly every fix landed at an edge: an unclosed response body, a file handle
+that is not released, a range that is off by one, an environment variable that
+leaks into output. The centre of a codebase is usually fine. The boundaries
+between components are where assumptions stop matching reality.
+
+## It compounds
+
+The first contribution into an unfamiliar repository is slow. The twentieth into
+the same one is fast, because you already know how its maintainers think. That
+accumulated context — not any single fix — is the real return on contributing
+upstream.

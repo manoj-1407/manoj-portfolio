@@ -1,0 +1,67 @@
+/* ---------------------------------------------------------------------------
+ * Design tokens — single source of truth for colour, type, space and motion.
+ * Light theme is "paper", dark theme is "ink" (see PORTFOLIO_SPEC.md §3.3).
+ * ------------------------------------------------------------------------- */
+
+:root {
+  /* Paper (light) */
+  --bg: #f3efe6;
+  --surface: #eae5d9;
+  --ink: #15140f;
+  --muted: #6b665a;
+  --line: #d6d0c1;
+  --accent: #c2410c; /* burnt vermilion */
+  --accent-2: #1e4d4a; /* deep teal */
+
+  /* Spacing — 8px base */
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --space-8: 8rem;
+
+  /* Layout */
+  --measure: 68ch;
+  --container: 76rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-slow: 500ms;
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Ink (dark) */
+  --bg: #0e0d0a;
+  --surface: #171612;
+  --ink: #ece7da;
+  --muted: #9a9484;
+  --line: #2b2923;
+  --accent: #f0703a;
+  --accent-2: #5fb3a8;
+
+  color-scheme: dark;
+}
+
+/* Fallback for users with JavaScript disabled: honour the OS preference when
+ * the theme controller has not stamped an explicit class on <html>. */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light):not(.dark) {
+    --bg: #0e0d0a;
+    --surface: #171612;
+    --ink: #ece7da;
+    --muted: #9a9484;
+    --line: #2b2923;
+    --accent: #f0703a;
+    --accent-2: #5fb3a8;
+
+    color-scheme: dark;
+  }
+}

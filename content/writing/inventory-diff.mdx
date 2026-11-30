@@ -1,0 +1,64 @@
+---
+title: Rewriting inventory.Diff from O(n*m) to O(n+m)
+date: 2026-01-18
+type: research
+status: published
+tags:
+  - go
+  - fluxcd
+  - algorithms
+summary: A small change to a diff function in the FluxCD codebase turned a nested scan into a single pass. Notes on why the original shape was quadratic and what replaced it.
+---
+
+Kubernetes controllers diff desired state against observed state constantly. In
+FluxCD that work lives partly in `inventory.Diff`, and for a while the
+implementation compared two collections with a nested loop — for each item in
+one list, scan the other list for a match. That is O(n*m): fine for a handful of
+objects, painful when an inventory grows.
+
+## The shape of the problem
+
+The nested version looks harmless:
+
+```go
+for _, want := range desired {
+    for _, have := range observed {
+        if want.ID == have.ID {
+            // matched
+        }
+    }
+}
+```
+
+The inner loop re-scans everything already seen. If `desired` and `observed` are
+both of size n, the function does on the order of n squared comparisons.
+
+## What replaced it
+
+Building an index keyed by identifier first turns the lookup into a constant-time
+hit, so the comparison becomes a single pass over each collection:
+
+```go
+index := make(map[string]Resource, len(observed))
+for _, have := range observed {
+    index[have.ID] = have
+}
+
+for _, want := range desired {
+    if _, ok := index[want.ID]; ok {
+        // matched
+    }
+}
+```
+
+The complexity drops from O(n*m) to O(n+m), and the cost is one map of
+proportional size — a trade of memory for time that is almost always right when
+the data is already resident.
+
+## Why it is worth writing down
+
+The interesting part is not the optimisation; it is that the quadratic version
+survives review because it reads as obviously correct. Complexity that only
+appears at scale hides well inside straight-line code. Two pull requests landed
+this change: [#1720](https://github.com/fluxcd/flux2/pull/1720) and
+[#981](https://github.com/fluxcd/flux2/pull/981).

@@ -1,0 +1,85 @@
+---
+title: Retail Intelligence Platform
+summary: A Go services layer over a FastAPI analytics core, using a Redis-based distributed lock (Redlock) to keep scheduled jobs from running twice.
+abstract: Retail Intelligence Platform separates a Go service layer from a Python analytics core exposed via FastAPI. Scheduled aggregation work is guarded by Redlock so that only one instance of a job runs at a time across replicas.
+stack:
+  - Go
+  - FastAPI
+  - Python
+  - Redis
+  - Redlock
+role: Solo project
+year: 2025
+status: built
+category:
+  - Backend
+  - Full-stack
+featured: false
+order: 4
+links: {}
+metrics:
+  - label: Tests
+    value: "51"
+---
+
+## Summary
+
+A two-language platform: Go services handle request handling and job
+coordination, while a FastAPI core performs the analytics work. The two are
+deployed together and share Redis for coordination.
+
+## Problem
+
+Scheduled aggregation must not run twice concurrently. With several replicas,
+"run at midnight" is not a guarantee — two instances can wake at the same
+instant and duplicate the work, or worse, race on the same output.
+
+## Constraints
+
+- Two runtimes (Go and Python) must agree on what "a job is running" means.
+- Coordination must survive an instance dying while holding the job.
+- The analytics core should stay free of coordination logic.
+
+## Architecture
+
+```
+   ┌──────────────────┐        ┌───────────────────────────┐
+   │   Go service     │  HTTP  │  FastAPI analytics core    │
+   │  API + scheduler │───────▶│  aggregation endpoints     │
+   └────────┬─────────┘        └───────────────────────────┘
+            │ acquire lock
+            ▼
+   ┌──────────────────┐
+   │   Redis (Redlock)│   one holder per job → no double runs
+   └──────────────────┘
+            │
+       lease TTL → auto-release if the holder dies
+```
+
+## Key decisions and trade-offs
+
+**Redlock for mutual exclusion.** A distributed lock with a TTL means a crashed
+holder self-heals after the lease expires, rather than requiring manual
+intervention. The trade-off is that any lock with a TTL can be held past its
+useful life if work overruns; the design keeps job durations well inside the
+lease.
+
+**FastAPI isolates the analytics core.** Keeping coordination out of the Python
+core lets it be tested purely as a computation.
+
+**Go for the service and scheduler.** The coordination path is small and
+concurrency-heavy, which suits Go's model.
+
+## Testing
+
+The suite contains **51 tests** across the Go services and the FastAPI core,
+including lock acquisition and the duplicate-run prevention path.
+
+## Results
+
+Verifiable so far: 51 tests, including the concurrency guard. No business or
+traffic metrics are claimed.
+
+## Links
+
+Repository link pending — see `TODO(manoj)` in `docs/TODOS.md`.

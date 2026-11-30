@@ -1,0 +1,42 @@
+---
+title: Write the mechanism before you wrap it
+date: 2026-03-02
+type: hypothesis
+status: published
+tags:
+  - learning
+  - systems
+summary: "A working hypothesis: that implementing a mechanism by hand produces better judgement about when to use the library than reading its documentation does."
+---
+
+A hypothesis I am testing with projects like Helios: **implementing a mechanism
+by hand gives you better judgement about when to reach for a library than
+reading that library's documentation does.**
+
+The reasoning is simple. Documentation tells you what a tool does. Building the
+tool tells you what it costs — which invariants it protects, which corner cases
+it has to handle, and what breaks when one of those assumptions is violated.
+That knowledge is what you actually use when deciding whether to adopt it,
+replace it, or leave it alone.
+
+## How I am testing it
+
+- Build a log-structured merge tree and a Raft implementation rather than
+  configuring an existing store or consensus service.
+- Build a saga orchestrator rather than hiding distributed transactions behind
+  a framework.
+- Build a distributed lock rather than calling one and trusting it.
+
+## What would falsify it
+
+If, after building these, I make the same architecture decisions as someone who
+only read the docs — for the same tasks, at the same speed — then the hypothesis
+is wrong. So far the difference shows up most clearly in failure handling: the
+cases the documentation summarises in a sentence are the ones that take the most
+code.
+
+## Caveat
+
+This is not an argument for reinventing everything in production. The point is
+to build the mechanism *once*, in a setting with no consequences, so that later
+decisions about it are informed rather than default.
