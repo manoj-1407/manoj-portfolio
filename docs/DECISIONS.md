@@ -327,7 +327,10 @@ external service is not configured), **Deferred** (deliberately not built).
 - **What**: `drizzle-kit@^0.31.11`, `db:generate` / `db:migrate` / `db:push`.
 - **Why**: Keeps the DB schema versioned in git alongside the code (D-012);
   `push` is convenient in development, `generate` + `migrate` is the production
-  path.
+  path. A package-manager override raises the deprecated loader's nested
+  `esbuild` from the vulnerable 0.18 line to `^0.25.12`; the supported public
+  Drizzle Kit release still depends on that loader, and the override retains its
+  compatible API while clearing the advisory.
 - **Alternative rejected**: Raw SQL files only (no drift detection), runtime
   auto-migration (surprising writes in production).
 

@@ -1,6 +1,22 @@
 import type { Metadata } from "next";
 import { site } from "@/content/site";
 
+export function serializeJsonLd(value: unknown): string {
+  const serialized = JSON.stringify(value);
+  if (serialized === undefined) {
+    throw new TypeError("JSON-LD value must be serializable.");
+  }
+
+  const escapes: Record<string, string> = {
+    "<": "\\u003c",
+    ">": "\\u003e",
+    "&": "\\u0026",
+    "\u2028": "\\u2028",
+    "\u2029": "\\u2029",
+  };
+  return serialized.replace(/[<>&\u2028\u2029]/g, (character) => escapes[character]);
+}
+
 /**
  * Shared SEO helpers (§4.8): per-page metadata plus the JSON-LD graphs for
  * `Person`, `WebSite` and `Article`.

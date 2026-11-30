@@ -4,6 +4,7 @@ import { MDXRemote } from "next-mdx-remote/rsc";
 import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pretty-code";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
+import { isSafeContentHref } from "@/lib/content/links";
 
 /**
  * Renders an MDX body as a server component (§4.2: MDX via next-mdx-remote with
@@ -18,14 +19,27 @@ const prettyCodeOptions: PrettyCodeOptions = {
 };
 
 function MdxAnchor({ href, children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement> & { children?: ReactNode }) {
-  const isExternal = typeof href === "string" && /^https?:\/\//.test(href);
+  if (typeof href === "string" && !isSafeContentHref(href)) {
+    return <>{children}</>;
+  }
+
+  const isExternal = typeof href === "string" && (/^https?:\/\//i.test(href) || href.startsWith("//"));
   if (isExternal) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
+      <a href={href} {...props} target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     );
   }
+
+  if (typeof href === "string" && /^(mailto|tel):/i.test(href)) {
+    return (
+      <a href={href} {...props}>
+        {children}
+      </a>
+    );
+  }
+
   return (
     <Link href={href ?? "#"} {...props}>
       {children}

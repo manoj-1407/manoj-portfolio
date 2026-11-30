@@ -32,7 +32,9 @@ export const contactSchema = z.object({
     .trim()
     .min(1, "Please enter your name.")
     .max(120, "Please keep your name under 120 characters."),
-  email: z.email("Please enter a valid email address."),
+  email: z
+    .email("Please enter a valid email address.")
+    .max(254, "Please use an email address under 255 characters."),
   projectType: z.enum(projectTypes, "Please choose a project type."),
   budgetRange: z.union([z.enum(budgetRanges), z.literal("")]).optional(),
   message: z

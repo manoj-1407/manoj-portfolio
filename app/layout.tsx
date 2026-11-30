@@ -4,7 +4,7 @@ import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { nav, site } from "@/content/site";
 import { getOpenSource, getPosts, getProjects } from "@/lib/content/loader";
-import { personJsonLd, websiteJsonLd } from "@/lib/seo";
+import { personJsonLd, serializeJsonLd, websiteJsonLd } from "@/lib/seo";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -122,7 +122,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           type="application/ld+json"
           // Structured data (§4.8). Static, generated at build time.
-          dangerouslySetInnerHTML={{ __html: JSON.stringify([personJsonLd(), websiteJsonLd()]) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd([personJsonLd(), websiteJsonLd()]) }}
         />
         <ThemeProvider>
           <SkipLink />

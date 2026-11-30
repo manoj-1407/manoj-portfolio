@@ -122,14 +122,16 @@ optional (a contribution recorded without a PR link renders without a link).
 `GET /api/health` returns:
 
 ```json
-{ "app": "ok", "database": "ok", "rateLimit": "upstash" }
+{ "status": "ok", "checks": { "app": "ok", "database": "ok", "email": "configured", "rateLimit": "upstash" } }
 ```
 
 - `database`: `ok` | `error` | `not-configured` (`DATABASE_URL` unset).
+- `email`: `configured` | `not-configured`.
 - `rateLimit`: `upstash` | `memory` (see D-015).
 
-Status is `200` when healthy and `503` with `"degraded"` when a dependency that
-is configured reports an error. A `not-configured` dependency is not degraded.
+In production, missing Postgres, Resend or Upstash configuration is degraded;
+the endpoint returns `503`. In local development and CI, unset optional
+services do not make health checks fail.
 
 ---
 
@@ -271,6 +273,7 @@ regenerated from git.
 |---|---|---|
 | Build fails with "Invalid content in …" | Frontmatter does not match the Zod schema | Read the error path and fix the field (§1) |
 | `/api/health` → `database: "not-configured"` | `DATABASE_URL` unset | Set it, redeploy |
+| `/api/health` → `status: "degraded"` in production | A required database, email or rate-limit setting is missing | Set the missing variables from §4 and redeploy |
 | Contact message stored but no email | Resend key/recipient unset | Set `RESEND_API_KEY` and `CONTACT_TO_EMAIL` |
 | Contact returns `429` immediately | Rate-limit bucket exhausted for that key | Wait for the window, or rotate `IP_HASH_SALT` |
 | `/api/health` → `rateLimit: "memory"` | Upstash env vars unset | Set them; the memory limiter is per-instance only |

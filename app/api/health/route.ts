@@ -15,21 +15,40 @@ export async function GET() {
   const checks: Record<string, string> = {
     app: "ok",
     database: "not-configured",
+    email: process.env.RESEND_API_KEY && process.env.CONTACT_TO_EMAIL ? "configured" : "not-configured",
     rateLimit: rateLimitBackend,
   };
 
-  let healthy = true;
-  const db = getDb();
+  const requireProductionServices =
+    process.env.NODE_ENV === "production" && process.env.CONTACT_TEST_MODE !== "true";
+  let healthy =
+    !requireProductionServices ||
+    (Boolean(process.env.DATABASE_URL) &&
+      Boolean(process.env.RESEND_API_KEY) &&
+      Boolean(process.env.CONTACT_TO_EMAIL) &&
+      rateLimitBackend === "upstash");
+  let db: ReturnType<typeof getDb> = null;
+  try {
+    db = getDb();
+  } catch {
+    console.error("[health] database client could not be initialized");
+    checks.database = "error";
+    healthy = false;
+  }
 
   if (db) {
     try {
       await db.execute(sql`select 1`);
       checks.database = "ok";
     } catch (error) {
-      console.error("[health] database check failed", error);
+      console.error("[health] database check failed", error instanceof Error ? error.name : "unknown");
       checks.database = "error";
       healthy = false;
     }
+  }
+
+  if (requireProductionServices && !db) {
+    healthy = false;
   }
 
   return NextResponse.json(

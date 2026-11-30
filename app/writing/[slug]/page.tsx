@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Mdx } from "@/components/content/Mdx";
 import { Toc, extractToc } from "@/components/writing/Toc";
 import { getPost, getPosts } from "@/lib/content/loader";
-import { articleJsonLd, buildMetadata } from "@/lib/seo";
+import { articleJsonLd, buildMetadata, serializeJsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/utils/format";
 import { site } from "@/content/site";
 
@@ -84,7 +84,7 @@ export default async function PostPage({ params }: Props) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: serializeJsonLd(
             articleJsonLd({
               title: frontmatter.title,
               description: frontmatter.summary,

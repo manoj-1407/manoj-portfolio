@@ -2,8 +2,8 @@
 
 How the portfolio site is put together. Read this with
 [`DECISIONS.md`](./DECISIONS.md) (why each choice was made) and
-[`RUNBOOK.md`](./RUNBOOK.md) (how to operate it). The product requirements live
-in [`../PORTFOLIO_SPEC.md`](../PORTFOLIO_SPEC.md) and the distilled version in
+[`RUNBOOK.md`](./RUNBOOK.md) (how to operate it). The original handover
+specification is the product source of truth; its in-repository summary is
 [`SPEC.md`](./SPEC.md).
 
 ---
@@ -102,17 +102,22 @@ manoj-portfolio/
 
 ```
 client form ──▶ route.ts
-  1. parse JSON                         → 400 on malformed body
-  2. contactSchema.safeParse()          → 400 VALIDATION_ERROR
-  3. clientIp(headers) → hashIp()       → rate-limit key (null → "anonymous")
-  4. rateLimit(key)                     → 429 RATE_LIMITED
-  5. getDb()?.insert(contactMessages)   → 500 STORAGE_ERROR (logs if unconfigured)
-  6. sendContactNotification()          → warning only, never fails the request
-  7. 201 { message }
+  1. same-origin check + JSON content type → 403 / 415
+  2. bounded body read (16 KiB max)      → 413 / 400
+  3. contactSchema.safeParse()          → 400 VALIDATION_ERROR
+  4. clientIp(headers) → hashIp()       → rate-limit key (null → "anonymous")
+  5. rateLimit(key)                     → 429 / 503
+  6. insert(contactMessages)            → 500 / 503 on storage failure
+  7. sendContactNotification()          → warning only after durable storage
+  8. 201 { message }
 ```
 
 Failure of email or the database never turns a valid submission into an error
-for the visitor; the order is chosen so the cheapest checks reject first.
+for the visitor after it has been stored; the order is chosen so the cheapest
+checks reject first. Production rejects submissions when Postgres, Upstash or
+Resend is not configured. The health endpoint also reports degraded status when
+required production services are missing. Request bodies and contact details
+are never written to application logs.
 
 ---
 
@@ -186,6 +191,12 @@ so the state is available to assistive technology.
 - **Secrets**: only in `.env.local` (git-ignored); `.env.example` documents the
   keys. See RUNBOOK §4.
 - **PII**: IPs are hashed, never stored raw (D-017).
+- **Contact endpoint**: same-origin browser requests, JSON-only input and a
+  16 KiB streaming body limit; production requires durable storage and the
+  distributed limiter. Contact values are validated before storage and are not
+  copied into application logs.
+- **Content links and structured data**: MDX rejects executable URL protocols;
+  JSON-LD escapes script-sensitive characters before insertion into HTML.
 
 ---
 
@@ -199,9 +210,9 @@ so the state is available to assistive technology.
 | Performance budgets | Lighthouse CI | `lighthouserc.json` |
 | Links | lychee | CI `links` job |
 
-Playwright projects: `desktop-chromium`, `desktop-webkit`, `mobile-chromium`,
-`tablet-chromium` (768px, pinned to Chromium — the iPad descriptor inherits
-WebKit), and `mobile-safari`. The E2E suite runs against `npm run start`.
+Playwright projects: `desktop-chromium`, `desktop-firefox`, `desktop-webkit`,
+`mobile-chromium`, and `tablet-chromium` (768px, pinned to Chromium — the iPad
+descriptor inherits WebKit). The E2E suite runs against `npm run start`.
 
 ---
 

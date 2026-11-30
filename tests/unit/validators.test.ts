@@ -34,6 +34,15 @@ describe("contactSchema", () => {
     if (!result.success) expect(fieldErrors(result.error)).toHaveProperty("email");
   });
 
+  it("rejects an email address longer than the storage and delivery limit", () => {
+    const result = contactSchema.safeParse({
+      ...valid,
+      email: `${"a".repeat(243)}@example.com`,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) expect(fieldErrors(result.error)).toHaveProperty("email");
+  });
+
   it("rejects a message under ten characters", () => {
     const result = contactSchema.safeParse({ ...valid, message: "help" });
     expect(result.success).toBe(false);

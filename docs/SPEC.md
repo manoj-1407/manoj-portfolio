@@ -1,10 +1,9 @@
 # Specification (distilled)
 
-The authoritative source is [`../PORTFOLIO_SPEC.md`](../PORTFOLIO_SPEC.md)
-("Portfolio Website: SDLC Specification"). This file is the in-repo summary so
-the product intent travels with the code. Where the two disagree, the original
-wins; this page just records what was built and the acceptance criteria used to
-judge it.
+The authoritative source is the owner-provided \"Portfolio Website: SDLC
+Specification\". This file is the in-repo summary so the product intent travels
+with the code. Where the two disagree, the original wins; this page records
+what was built and the acceptance criteria used to judge it.
 
 Owner: **G. Manoj Kumar** (GitHub [`manoj-1407`](https://github.com/manoj-1407)).
 Repository root: `manoj-portfolio`.

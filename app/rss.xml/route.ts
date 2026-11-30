@@ -18,6 +18,11 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
+function absoluteUrl(path: string): string {
+  const base = `${site.url.replace(/\/+$/, "")}/`;
+  return escapeXml(new URL(path, base).toString());
+}
+
 export function GET() {
   const posts = getPosts();
   const newest = posts[0];
@@ -25,7 +30,7 @@ export function GET() {
 
   const items = posts
     .map((post) => {
-      const url = `${site.url}/writing/${post.slug}`;
+      const url = absoluteUrl(`/writing/${encodeURIComponent(post.slug)}`);
       return `    <item>
       <title>${escapeXml(post.frontmatter.title)}</title>
       <link>${url}</link>
@@ -41,11 +46,11 @@ ${post.frontmatter.tags.map((tag) => `      <category>${escapeXml(tag)}</categor
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(site.name)} — writing</title>
-    <link>${site.url}/writing</link>
+    <link>${absoluteUrl("/writing")}</link>
     <description>${escapeXml(site.proof)}</description>
     <language>en-gb</language>
     <lastBuildDate>${updated.toUTCString()}</lastBuildDate>
-    <atom:link href="${site.url}/rss.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="${absoluteUrl("/rss.xml")}" rel="self" type="application/rss+xml" />
 ${items}
   </channel>
 </rss>

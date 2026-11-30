@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeContentHref } from "@/lib/content/links";
 
 /**
  * Zod schemas for every file-based content type. Invalid content must fail the
@@ -8,6 +9,9 @@ import { z } from "zod";
 
 export const projectStatus = z.enum(["live", "built", "in-progress", "archived", "private"]);
 export const projectCategory = z.enum(["Backend", "Distributed", "Tooling", "Full-stack"]);
+export const webUrlSchema = z
+  .url()
+  .refine((value) => /^https?:\/\//i.test(value), "URL must use HTTP or HTTPS.");
 
 export const projectFrontmatterSchema = z.object({
   title: z.string().min(2).max(80),
@@ -25,8 +29,8 @@ export const projectFrontmatterSchema = z.object({
   order: z.number().int().default(100),
   links: z
     .object({
-      repo: z.url().optional(),
-      live: z.url().optional(),
+      repo: webUrlSchema.optional(),
+      live: webUrlSchema.optional(),
     })
     .default({}),
   /** Optional cover image path under /public. */
@@ -61,7 +65,7 @@ export const timelineEntrySchema = z.object({
   kind: z.enum(["education", "open-source", "project", "award"]),
   title: z.string().min(2),
   description: z.string().min(4),
-  href: z.string().optional(),
+  href: z.string().refine(isSafeContentHref, "Use a safe link target.").optional(),
 });
 
 export const openSourceEntrySchema = z.object({
@@ -74,7 +78,7 @@ export const openSourceEntrySchema = z.object({
   title: z.string().min(3),
   impact: z.string().min(5),
   /** Direct link to the pull request. */
-  url: z.url().optional(),
+  url: webUrlSchema.optional(),
 });
 
 export const openSourceProjectSchema = z.object({
@@ -82,7 +86,7 @@ export const openSourceProjectSchema = z.object({
   /** Short description of the project, no marketing claims. */
   description: z.string().min(4),
   /** Repository URL used for the optional live status lookup. */
-  repo: z.url().optional(),
+  repo: webUrlSchema.optional(),
   language: z.string().optional(),
   entries: z.array(openSourceEntrySchema).min(1),
 });

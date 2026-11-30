@@ -13,6 +13,8 @@ import { Redis } from "@upstash/redis";
 
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS = 5;
+const MAX_MEMORY_KEYS = 10_000;
+const CLEANUP_INTERVAL_MS = 60_000;
 
 export type RateLimitResult = {
   success: boolean;
@@ -36,6 +38,18 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
 export const rateLimitBackend: "upstash" | "memory" = upstash ? "upstash" : "memory";
 
 const memoryStore = new Map<string, number[]>();
+let lastCleanup = 0;
+
+function cleanupMemoryStore(now: number): void {
+  if (now - lastCleanup < CLEANUP_INTERVAL_MS) return;
+  lastCleanup = now;
+
+  for (const [key, timestamps] of memoryStore) {
+    if (!timestamps.some((timestamp) => now - timestamp < WINDOW_MS)) {
+      memoryStore.delete(key);
+    }
+  }
+}
 
 export async function rateLimit(key: string): Promise<RateLimitResult> {
   if (upstash) {
@@ -44,9 +58,15 @@ export async function rateLimit(key: string): Promise<RateLimitResult> {
   }
 
   const now = Date.now();
+  cleanupMemoryStore(now);
   const hits = (memoryStore.get(key) ?? []).filter((timestamp) => now - timestamp < WINDOW_MS);
   const success = hits.length < MAX_REQUESTS;
   if (success) hits.push(now);
+
+  if (!memoryStore.has(key) && memoryStore.size >= MAX_MEMORY_KEYS) {
+    const oldestKey = memoryStore.keys().next().value;
+    if (oldestKey !== undefined) memoryStore.delete(oldestKey);
+  }
   memoryStore.set(key, hits);
 
   const oldest = hits.length ? Math.min(...hits) : now;

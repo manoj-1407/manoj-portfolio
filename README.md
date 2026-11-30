@@ -65,8 +65,9 @@ See [`.env.example`](.env.example). Secrets belong in `.env.local` (git-ignored)
 
 `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm test` and
 `npm run build` run on every push and pull request; `npm run test:e2e` runs the
-Playwright suite (Chromium + WebKit, four viewports) and the axe WCAG 2.0/2.1/2.2
-A+AA gate; Lighthouse budgets and a link check run alongside them. See
+Playwright suite (Chromium, Firefox and WebKit across desktop, mobile and tablet)
+and the axe WCAG 2.0/2.1/2.2 A+AA gate; Lighthouse budgets and a link check run
+alongside them. See
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Deploy

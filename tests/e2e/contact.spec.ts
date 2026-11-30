@@ -37,14 +37,40 @@ test("an invalid email is rejected", async ({ page }) => {
   await expect(page.getByText("Please enter a valid email address.")).toBeVisible();
 });
 
-test("a filled honeypot is rejected", async ({ request }) => {
+test("a filled honeypot gets a fake success without exposing the trap", async ({ request }) => {
   const response = await request.post("/api/contact", {
     data: { ...VALID, website: "http://spam.example" },
     headers: { "x-forwarded-for": "203.0.113.11" },
   });
 
-  expect(response.status()).toBe(400);
-  expect((await response.json()).error.code).toBe("VALIDATION_ERROR");
+  expect(response.status()).toBe(201);
+  expect(await response.json()).toHaveProperty("message", expect.any(String));
+});
+
+test("an oversized JSON body is rejected before parsing", async ({ request }) => {
+  const response = await request.post("/api/contact", {
+    data: JSON.stringify({ ...VALID, message: "x".repeat(20_000) }),
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "203.0.113.14",
+    },
+  });
+
+  expect(response.status()).toBe(413);
+  expect((await response.json()).error.code).toBe("REQUEST_TOO_LARGE");
+});
+
+test("a cross-origin browser submission is rejected", async ({ request }) => {
+  const response = await request.post("/api/contact", {
+    data: VALID,
+    headers: {
+      origin: "https://attacker.example",
+      "x-forwarded-for": "203.0.113.15",
+    },
+  });
+
+  expect(response.status()).toBe(403);
+  expect((await response.json()).error.code).toBe("ORIGIN_FORBIDDEN");
 });
 
 test("a valid submission is accepted", async ({ page }) => {

@@ -21,10 +21,7 @@ export async function sendContactNotification(
   const from = process.env.CONTACT_FROM_EMAIL ?? "portfolio@resend.dev";
 
   if (!apiKey || !to) {
-    console.info(
-      "[contact] email not sent (RESEND_API_KEY / CONTACT_TO_EMAIL unset):\n" +
-        JSON.stringify({ ...input, ...meta }, null, 2),
-    );
+    console.info("[contact] email not sent (RESEND_API_KEY / CONTACT_TO_EMAIL unset)");
     return { delivered: false, reason: "email-not-configured" };
   }
 
@@ -34,7 +31,7 @@ export async function sendContactNotification(
     from,
     to,
     replyTo: input.email,
-    subject: `New enquiry — ${input.name} (${input.projectType})`,
+    subject: `New enquiry — ${input.name.replace(/[\r\n]+/g, " ")} (${input.projectType})`,
     text: [
       `Name:         ${input.name}`,
       `Email:        ${input.email}`,
@@ -51,7 +48,7 @@ export async function sendContactNotification(
   });
 
   if (error) {
-    return { delivered: false, reason: error.message };
+    return { delivered: false, reason: "email-provider-error" };
   }
   return { delivered: true, id: data?.id ?? "unknown" };
 }
